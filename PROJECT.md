@@ -20,7 +20,7 @@ Direction: turn the portal into an internal **field-readiness** site for Adobe s
 
 **Information architecture.** Nav: Home · Sales plays · Accounts · Learn · Tools. `/` Home (dashboard) · `/plays/<slug>` (one template per play, indexed into `/data/plays.json`) · `/accounts/…` (existing) · `/learn/` (welcome/first-login, paths, what's new, quizzes) · Tools (FluffyJaws etc.; don't use `/tools/` — that's the code folder for authoring tools). `/adobe/dashboard` (customer-picker) stays as the account/report finder. New top-level paths need staff-only CUG rows like `/adobe**`.
 
-**Draft Home** — `drafts/fieldreadiness/index.html` (static full document) with its own nav fragment `drafts/fieldreadiness/nav.html`, selected via `<meta name="nav">`. Not yet in DA. Preview locally with any static server (`python3 -m http.server 3150` → `/drafts/fieldreadiness/index.html`); `aem up` currently crashes in git worktrees on the `fsmonitor--daemon.ipc` socket.
+**Draft Home** — `drafts/fieldreadiness/index.html` (static full document) with its own nav fragment `drafts/fieldreadiness/nav.html`, selected via `<meta name="nav">`. Authored in DA at `/drafts/buergi/fieldreadiness/index` + `/nav` (page metadata `nav` = `/drafts/buergi/fieldreadiness/nav`). Preview locally with any static server (`python3 -m http.server 3150` → `/drafts/fieldreadiness/index.html`); `aem up` currently crashes in git worktrees on the `fsmonitor--daemon.ipc` socket.
 
 New blocks (all localStorage-backed for now; move to a per-user worker store once learning progress must follow the user across devices):
 - **fr-hero** — eyebrow, `<h1>` with optional `{name}` (first name from `/auth/me`, dropped when signed out), row 2 = quick-action links (first is primary).
