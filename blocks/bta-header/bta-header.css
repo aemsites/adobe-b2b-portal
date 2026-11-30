@@ -1,0 +1,95 @@
+/* Ported from prototype/sko-portal.html: header.top and .sample */
+.bta-header .wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.bta-header .top {
+  background: var(--bta-surface);
+  border-bottom: 1px solid var(--bta-line);
+}
+
+.bta-header .top .wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+  flex-wrap: wrap;
+}
+
+.bta-header .logo {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 5px;
+  background: var(--bta-brand);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.bta-header .title {
+  font-family: var(--bta-display);
+  font-weight: 700;
+  font-size: 18px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.bta-header .crumb {
+  color: var(--bta-muted);
+  font-size: 13px;
+}
+
+.bta-header .spacer {
+  flex: 1;
+}
+
+.bta-header .replay {
+  background: none;
+  border: 1px solid var(--bta-line);
+  border-radius: 16px;
+  padding: 4px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--bta-muted);
+}
+
+.bta-header .replay:hover {
+  color: var(--bta-fg);
+  border-color: var(--bta-muted);
+}
+
+.bta-header .who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.bta-header .avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bta-accent-soft);
+  color: var(--bta-accent);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.bta-header .sample {
+  background: var(--bta-warn-soft);
+  color: var(--bta-warn);
+  border-bottom: 1px solid var(--bta-line);
+  font-size: 13px;
+}
+
+.bta-header .sample .wrap {
+  padding-block: 6px;
+}

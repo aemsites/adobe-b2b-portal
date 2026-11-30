@@ -1,0 +1,329 @@
+/*
+ * Brand Theft Auto template: fonts, design tokens and page layout.
+ * Loaded by ak.js for pages with the metadata Template: bta.
+ * Values are ported verbatim from prototype/sko-portal.html. Do not approximate.
+ * WebGL code mirrors the hex values it needs; keep both in sync.
+ */
+
+/*
+ * Fallback faces sized to the self-hosted fonts below, to limit layout shift. They cover
+ * the same characters as those fonts, so anything else (♪, ✓) falls through to the system fonts,
+ * as in the prototype.
+ */
+@font-face {
+  font-family: manrope;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../../styles/fonts/manrope.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: manrope;
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../../styles/fonts/manrope.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../styles/fonts/source-sans-3.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../../styles/fonts/source-sans-3.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../../styles/fonts/source-sans-3.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: manrope-fallback;
+  size-adjust: 95.5%;
+  ascent-override: 111.6%;
+  descent-override: 31.4%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: local('Arial');
+}
+
+@font-face {
+  font-family: 'source-sans-3-fallback';
+  size-adjust: 86%;
+  ascent-override: 119.1%;
+  descent-override: 46.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: local('Arial');
+}
+
+:root {
+  /* type */
+  --bta-font: 'Source Sans 3', 'source-sans-3-fallback', 'Adobe Clean', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --bta-display: manrope, manrope-fallback, 'Source Sans 3', system-ui, sans-serif;
+
+  /* portal surfaces, light */
+  --bta-bg: #f8f8f8;
+  --bta-surface: #fff;
+  --bta-surface-2: #f1f1f2;
+  --bta-line: #dadadb;
+  --bta-fg: #222224;
+  --bta-muted: #5f5f63;
+  --bta-accent: #1473e6;
+  --bta-accent-fg: #fff;
+  --bta-accent-soft: #e3effd;
+  --bta-brand: #eb1000;
+  --bta-good: #12805c;
+  --bta-good-soft: #dff3ea;
+  --bta-warn: #b25e00;
+  --bta-warn-soft: #fdeed6;
+  --bta-crit: #c9252d;
+  --bta-crit-soft: #fbe3e4;
+
+  /* product swatches c1 to c7 (c1 is --bta-accent) */
+  --bta-p2: #7c3fd1;
+  --bta-p3: #0e8f8a;
+  --bta-p4: #d9731a;
+  --bta-p5: #c0267b;
+  --bta-p6: #6b7a00;
+  --bta-p7: #5b6770;
+
+  /* night city, theme independent */
+  --bta-night: #0b1430;
+  --bta-night-deep: #05070f;
+  --bta-ink: #1b1b1d;
+  --bta-text-soft: #cfd9f0;
+  --bta-text-dim: #9fb0d6;
+  --bta-text-bright: #dfe7f7;
+  --bta-text-faint: #b9c6e4;
+  --bta-placeholder: #8090b5;
+  --bta-sky-gradient: linear-gradient(180deg, #0b1430, #3a3568 70%, #b5456f);
+  --bta-flip-gradient: linear-gradient(135deg, #141c36, #2a1a3d 70%, #4a1530);
+
+  /* round colours: seen, preferred, chosen */
+  --bta-seen: #6fd6ff;
+  --bta-preferred: #c3a2ff;
+  --bta-chosen: #ffd36e;
+  --bta-go: #4cc790;
+
+  /* facade window palette and edges (WebGL) */
+  --bta-window-1: #ffd36e;
+  --bta-window-2: #ffe6a6;
+  --bta-window-3: #ffb85c;
+  --bta-window-4: #ffd9a0;
+  --bta-window-5: #cfe6ff;
+  --bta-edge: #4b8fe0;
+
+  /* glass */
+  --bta-glass-bg: rgb(10 16 34 / 74%);
+  --bta-glass-bg-soft: rgb(10 16 34 / 62%);
+  --bta-glass-card: rgb(12 18 38 / 74%);
+  --bta-glass-border: 1px solid rgb(160 190 255 / 22%);
+  --bta-glass-border-strong: 1px solid rgb(160 190 255 / 25%);
+  --bta-glass-blur: blur(12px);
+  --bta-glass-blur-card: blur(14px);
+  --bta-glass-blur-chip: blur(6px);
+  --bta-radius-panel: 14px;
+  --bta-radius-card: 16px;
+  --bta-shadow-card: 0 20px 60px rgb(0 0 0 / 45%);
+
+  /* neon lockup */
+  --bta-neon-title: 0 0 2px #fff, 0 0 16px rgb(255 211 110 / 55%), 0 0 34px rgb(195 162 255 / 35%);
+  --bta-neon-year-stroke: 2px rgb(111 214 255 / 60%);
+  --bta-neon-year-glow: 0 0 24px rgb(111 214 255 / 35%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bta-bg: #1b1b1d;
+    --bta-surface: #252527;
+    --bta-surface-2: #2e2e31;
+    --bta-line: #414145;
+    --bta-fg: #ececee;
+    --bta-muted: #a6a6ab;
+    --bta-accent: #4b9cf5;
+    --bta-accent-fg: #0d1b2e;
+    --bta-accent-soft: #1d3552;
+    --bta-brand: #ff4a3d;
+    --bta-good: #4cc790;
+    --bta-good-soft: #173a2b;
+    --bta-warn: #f0a43a;
+    --bta-warn-soft: #41300f;
+    --bta-crit: #ff7b80;
+    --bta-crit-soft: #47191c;
+    --bta-p2: #a97af0;
+    --bta-p3: #3ec5bf;
+    --bta-p4: #f09a4a;
+    --bta-p5: #ec6bb0;
+    --bta-p6: #b5c43a;
+    --bta-p7: #9aa7b3;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bta-bg: #1b1b1d;
+  --bta-surface: #252527;
+  --bta-surface-2: #2e2e31;
+  --bta-line: #414145;
+  --bta-fg: #ececee;
+  --bta-muted: #a6a6ab;
+  --bta-accent: #4b9cf5;
+  --bta-accent-fg: #0d1b2e;
+  --bta-accent-soft: #1d3552;
+  --bta-brand: #ff4a3d;
+  --bta-good: #4cc790;
+  --bta-good-soft: #173a2b;
+  --bta-warn: #f0a43a;
+  --bta-warn-soft: #41300f;
+  --bta-crit: #ff7b80;
+  --bta-crit-soft: #47191c;
+  --bta-p2: #a97af0;
+  --bta-p3: #3ec5bf;
+  --bta-p4: #f09a4a;
+  --bta-p5: #ec6bb0;
+  --bta-p6: #b5c43a;
+  --bta-p7: #9aa7b3;
+
+  color-scheme: dark;
+}
+
+/* shared treatments */
+.bta-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.bta-glass {
+  background: var(--bta-glass-bg);
+  backdrop-filter: var(--bta-glass-blur);
+  border: var(--bta-glass-border);
+  border-radius: var(--bta-radius-panel);
+}
+
+.bta-glass-card {
+  background: var(--bta-glass-card);
+  backdrop-filter: var(--bta-glass-blur-card);
+  border: var(--bta-glass-border-strong);
+  border-radius: var(--bta-radius-card);
+  box-shadow: var(--bta-shadow-card);
+}
+
+.bta-neon {
+  font-family: var(--bta-display);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: var(--bta-neon-title);
+}
+
+.bta-neon-year {
+  font-family: var(--bta-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: var(--bta-neon-year-stroke);
+  text-shadow: var(--bta-neon-year-glow);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* page: applies only to pages with the metadata Template: bta (ak.js adds body.bta-template) */
+body.bta-template {
+  background: var(--bta-bg);
+  color: var(--bta-fg);
+  font: 400 15px/1.5 var(--bta-font);
+}
+
+body.bta-template * {
+  box-sizing: border-box;
+}
+
+body.bta-template button {
+  font: inherit;
+  color: inherit;
+}
+
+body.bta-template :focus-visible {
+  outline: 2px solid var(--bta-accent);
+  outline-offset: 2px;
+}
+
+/* each BTA block lays itself out, so sections and wrappers add no spacing */
+body.bta-template main > div,
+body.bta-template main > .section {
+  margin: 0;
+}
+
+body.bta-template main > .section > div {
+  max-width: none;
+  padding: 0;
+}
+
+/*
+ * The header loads after the first section, so reserve its height (measured from the prototype
+ * with the default copy) until it has rendered, then let it size to its content.
+ */
+body.bta-template header {
+  height: auto;
+  min-height: 99px;
+}
+
+body.bta-template header.bta-header[data-block-status='loaded'] {
+  min-height: 0;
+}
+
+@media (width <= 768px) {
+  body.bta-template header {
+    min-height: 118px;
+  }
+}
+
+@media (width <= 600px) {
+  body.bta-template header {
+    min-height: 160px;
+  }
+}
+
+@media (width <= 414px) {
+  body.bta-template header {
+    min-height: 240px;
+  }
+}
+
+header.bta-header {
+  visibility: hidden;
+}
+
+header.bta-header[data-block-status='loaded'] {
+  visibility: visible;
+}
+
+/* the boilerplate footer, themed to match the BTA page in light and dark */
+body.bta-template footer {
+  background: var(--bta-bg);
+  color: var(--bta-muted);
+  font-size: 13px;
+}
+
+body.bta-template footer a:any-link {
+  color: var(--bta-accent);
+}

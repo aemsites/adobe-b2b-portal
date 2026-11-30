@@ -1,0 +1,236 @@
+/* Ported from prototype/sko-portal.html (#hero, .hero3d and its overlays). Keep values exact. */
+.bta-skyline {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+}
+
+.bta-skyline .num {
+  font-variant-numeric: tabular-nums;
+}
+
+.bta-skyline .hero3d {
+  position: relative;
+  height: clamp(400px, 50vw, 540px);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bta-sky-gradient);
+  color: #fff;
+  isolation: isolate;
+}
+
+.bta-skyline .hero3d canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bta-skyline .scrim {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 55%;
+  background: linear-gradient(180deg, rgb(6 10 24 / 72%), rgb(6 10 24 / 0%));
+  pointer-events: none;
+}
+
+.bta-skyline .h-top {
+  position: absolute;
+  left: clamp(16px, 3vw, 32px);
+  top: clamp(14px, 2.6vw, 26px);
+  right: 16px;
+  pointer-events: none;
+}
+
+.bta-skyline .eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bta-text-soft);
+  opacity: 0.85;
+}
+
+.bta-skyline .h-big {
+  font-family: var(--bta-display);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.bta-skyline .big-total {
+  font-size: clamp(38px, 6.2vw, 68px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.bta-skyline .h-sub {
+  font-family: var(--bta-font);
+  font-size: clamp(14px, 1.6vw, 18px);
+  color: var(--bta-text-bright);
+  font-weight: 600;
+}
+
+.bta-skyline .h-sub2 {
+  display: block;
+  flex-basis: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bta-chosen);
+  font-family: var(--bta-font);
+}
+
+.bta-skyline .h-stats {
+  position: absolute;
+  right: clamp(12px, 2vw, 22px);
+  top: clamp(14px, 2.6vw, 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  font-size: 12px;
+  color: var(--bta-text-soft);
+  pointer-events: none;
+  text-align: right;
+}
+
+.bta-skyline .h-stats b {
+  color: #fff;
+}
+
+.bta-skyline .tags {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bta-skyline .tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgb(10 16 34 / 62%);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgb(160 190 255 / 28%);
+  color: #fff;
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.bta-skyline .tag .name {
+  display: block;
+  font-weight: 600;
+}
+
+.bta-skyline .tag .val {
+  font-family: var(--bta-display);
+  font-weight: 800;
+  color: var(--bta-chosen);
+}
+
+.bta-skyline .tag[aria-pressed='true'] {
+  background: rgb(20 115 230 / 85%);
+  border-color: #9cc8ff;
+}
+
+.bta-skyline .tag[aria-pressed='true'] .val {
+  color: #fff;
+}
+
+.bta-skyline .tipb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-18%, -100%);
+  width: 190px;
+  background: #fff;
+  color: var(--bta-ink);
+  font-size: 12.5px;
+  line-height: 1.3;
+  border-radius: 8px;
+  padding: 7px 10px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
+  pointer-events: none;
+  font-weight: 600;
+}
+
+.bta-skyline .tipb[hidden] {
+  display: none;
+}
+
+.bta-skyline .h-bottom {
+  position: absolute;
+  left: clamp(16px, 3vw, 32px);
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #e6edfb;
+  pointer-events: none;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 60%);
+}
+
+.bta-skyline .h-bottom button {
+  pointer-events: auto;
+  text-shadow: none;
+  border-radius: 18px;
+  padding: 5px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgb(255 255 255 / 55%);
+  background: rgb(10 16 34 / 50%);
+  color: #fff;
+}
+
+.bta-skyline .h-bottom button.go {
+  background: var(--bta-chosen);
+  color: var(--bta-ink);
+  border-color: var(--bta-chosen);
+}
+
+/* no WebGL: the labels become a row of buttons at the bottom */
+.bta-skyline .hero3d.nogl canvas {
+  display: none;
+}
+
+.bta-skyline .hero3d.nogl .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 12px 56px;
+}
+
+.bta-skyline .hero3d.nogl .tag {
+  position: static;
+  transform: none;
+}
+
+@media (width <= 600px) {
+  .bta-skyline .tag .name {
+    display: none;
+  }
+
+  .bta-skyline .tag[aria-pressed='true'] .name {
+    display: block;
+  }
+
+  .bta-skyline .h-stats {
+    display: none;
+  }
+}
