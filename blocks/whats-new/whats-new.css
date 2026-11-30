@@ -1,105 +1,269 @@
-.whats-new {
-  padding: var(--spacing-l);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+/* What's new: header trigger + dialog (pattern from Experience Workspace) */
+.header-whats-new .wn-trigger {
+  position: relative;
+  cursor: pointer;
+  color: light-dark(var(--color-gray-800), var(--color-gray-100));
 
-  .wn-summary {
-    margin: 0 0 var(--spacing-m);
-    color: var(--color-text-secondary);
-    font-size: var(--body-font-size-s);
-    font-weight: 600;
+  svg {
+    width: 20px;
+    height: 20px;
   }
 
-  .wn-list {
+  &:hover {
+    color: var(--color-adobe-red);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-adobe-red);
+    outline-offset: -6px;
+    border-radius: 8px;
+  }
+}
+
+.header-whats-new .wn-trigger-dot {
+  position: absolute;
+  top: calc(50% - 12px);
+  inset-inline-end: calc(50% - 12px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-adobe-red);
+  box-shadow: 0 0 0 2px light-dark(#fff, var(--color-gray-900, #1e1e1e));
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.wn-dialog {
+  --wn-bg: light-dark(#fff, #1e1e1e);
+  --wn-toc-bg: light-dark(#f5f5f5, #2a2a2a);
+  --wn-text: light-dark(#222, #eee);
+  --wn-muted: light-dark(#555, #bbb);
+  --wn-border: light-dark(#e1e1e1, #3a3a3a);
+
+  width: min(848px, calc(100vw - 32px));
+  max-width: none;
+  height: min(620px, calc(100dvh - 32px));
+  max-height: none;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background: var(--wn-bg);
+  color: var(--wn-text);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 28%);
+  overflow: hidden;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+
+  .wn-body {
+    position: relative;
+    display: grid;
+    grid-template-columns: 256px 1fr;
+    height: 100%;
+  }
+
+  .wn-close {
+    position: absolute;
+    top: 14px;
+    inset-inline-end: 14px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--wn-bg);
+    color: var(--wn-text);
+    cursor: pointer;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    &:hover {
+      background: var(--wn-toc-bg);
+    }
+  }
+
+  .wn-toc {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--wn-toc-bg);
+  }
+
+  .wn-toc-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 32px 20px 16px;
+  }
+
+  .wn-toc-title {
+    margin: 0 0 20px 12px;
+    font-size: 22px;
+    line-height: 1.25;
+    outline: none;
+  }
+
+  .wn-toc-list {
+    position: relative;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .wn-item {
-    margin: 0;
-    display: grid;
-    grid-template-columns: 64px 1fr;
-    gap: var(--spacing-xs) var(--spacing-m);
-    padding: var(--spacing-m) 0;
-    border-top: 1px solid var(--color-border-subtle);
+  .wn-toc-indicator {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: 2px;
+    height: 0;
+    border-radius: 2px;
+    background: var(--color-adobe-red);
+    transition: transform 0.25s ease, height 0.25s ease;
+  }
 
-    &:first-child {
-      border-top: 0;
+  .wn-toc-item {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    background: none;
+    color: var(--wn-muted);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.35;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-current] {
+      color: var(--wn-text);
+    }
+
+    &[aria-current] {
+      font-weight: 700;
     }
   }
 
-  .wn-date {
-    grid-row: span 2;
-    color: var(--color-text-muted);
-    font-size: var(--body-font-size-xs);
-    font-weight: 600;
-    padding-top: 2px;
+  .wn-toc-footer {
+    padding: 16px 32px 28px;
   }
 
-  .wn-content > * {
-    margin: 0;
-    font-size: var(--body-font-size-s);
-    color: var(--color-text-secondary);
+  .wn-toc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--wn-text);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    &:hover {
+      color: var(--color-adobe-red);
+    }
   }
 
-  .wn-content > .wn-title {
-    font-size: var(--body-font-size-m);
-    font-weight: 600;
-    color: var(--color-text);
+  .wn-cards-panel {
+    min-height: 0;
+    display: flex;
+  }
+
+  .wn-cards {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+    padding: 64px 40px 100px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .wn-card {
+    scroll-margin-top: 64px;
+  }
+
+  .wn-card-media {
+    margin-bottom: 20px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--wn-toc-bg);
+
+    img,
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+  }
+
+  .wn-card-title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  .wn-card-body {
+    margin: 0 0 8px;
+    color: var(--wn-muted);
+    font-size: 16px;
+    line-height: 1.55;
 
     a {
-      color: inherit;
-    }
-  }
-
-  .wn-meta {
-    grid-column: 2;
-    display: flex;
-    gap: var(--spacing-s);
-
-    &:empty {
-      display: none;
-    }
-  }
-
-  .wn-tag,
-  .wn-badge {
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: var(--body-font-size-xs);
-    font-weight: 700;
-  }
-
-  .wn-tag {
-    background: var(--color-surface-alt);
-    color: var(--color-text-secondary);
-  }
-
-  .wn-badge {
-    background: var(--color-adobe-red);
-    color: #fff;
-  }
-
-  @media (width >= 1000px) {
-    border-radius: 16px;
-
-    .wn-item {
-      grid-template-columns: 72px 1fr auto;
-    }
-
-    .wn-date {
-      grid-row: auto;
-    }
-
-    .wn-meta {
-      grid-column: 3;
-      align-self: start;
+      color: var(--color-adobe-red);
     }
   }
 }
 
-/* Mobile: edge-to-edge panel (desktop centring comes from main > .section) */
-.block-content:has(> .whats-new) {
-  max-width: none;
+@media (width < 600px) {
+  .wn-dialog {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+
+    .wn-body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wn-toc-scroll {
+      padding: 20px 60px 16px 20px;
+    }
+
+    .wn-toc-title {
+      margin: 0;
+    }
+
+    .wn-toc-list,
+    .wn-toc-footer {
+      display: none;
+    }
+
+    .wn-cards-panel {
+      flex: 1;
+    }
+
+    .wn-cards {
+      gap: 40px;
+      padding: 24px 20px 64px;
+    }
+
+    .wn-card {
+      scroll-margin-top: 24px;
+    }
+  }
 }

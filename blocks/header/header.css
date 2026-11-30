@@ -324,8 +324,12 @@ body > header {
         order: 3;
       }
 
-      > .user-info {
+      > .header-whats-new {
         order: 4;
+      }
+
+      > .user-info {
+        order: 5;
       }
     }
 
