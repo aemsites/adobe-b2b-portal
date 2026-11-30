@@ -7,7 +7,7 @@
  * random calls: the seeded test mode compares it pixel for pixel.
  *
  * Block table (key | value, any order, keys ignore case): Eyebrow, Title, Year, Subtitle, Intro,
- * Sign-in note, Trailer (link to an mp4), Poster (image), Music (link, optional), Music volume,
+ * Trailer (link to an mp4), Poster (image), Music (link, optional), Music volume,
  * Unlock points, Idle delay, Data, plus optional label rows that override the interface copy (see
  * LABELS).
  *
@@ -34,12 +34,9 @@ const LABELS = {
   Title: 'Brand Theft Auto',
   Year: '2027',
   Subtitle: 'Welcome to your account city',
-  Intro: 'Rivals are stealing your customers. Six brands on this street are hard to find, easy to ignore and rarely chosen. Sign in and win them back in three rounds.',
-  'Sign-in note': 'Prototype sign-in. Any username works and nothing is checked.',
+  Intro: 'Rivals are stealing your customers. Six brands on this street are hard to find, easy to ignore and rarely chosen. Press Start and win them back in three rounds.',
   'Dialog label': 'Brand Theft Auto',
-  'Username label': 'Username',
-  'Username placeholder': 'Your name or username',
-  'Sign-in button': 'Sign in',
+  'Sign-in button': 'Start',
   'Skip button': 'Skip to my portal',
   'Sound on': 'Sound on',
   'Sound off': 'Sound off',
@@ -172,21 +169,17 @@ function decorateIntro(block) {
   vid.muted = true;
   const soundLabel = h('span', { class: 'vl' }, L['Sound on']);
   const vSound = h('button', { type: 'button', class: 'vsound', id: 'vSound', 'aria-pressed': 'false' }, h('span', { 'aria-hidden': 'true' }, '♪'), ' ', soundLabel);
-  const un = h('input', { id: 'uname', class: 'inp', autocomplete: 'username', placeholder: L['Username placeholder'], maxlength: '40' });
-  const sb = h('button', { class: 'btn-p', id: 'signBtn', type: 'submit', disabled: true }, L['Sign-in button']);
+  const sb = h('button', { class: 'btn-p', id: 'signBtn', type: 'submit' }, L['Sign-in button']);
   const skip = h('button', { class: 'btn-g', type: 'button', id: 'gskip', hidden: true }, L['Skip button']);
   const form = h(
     'form',
-    { class: 'card', id: 'signForm', autocomplete: 'on' },
+    { class: 'card', id: 'signForm' },
     h('div', { class: 'cardvid' }, posterPicture || null, trailer ? vid : null, trailer ? vSound : null),
     h('span', { class: 'eyebrow' }, L.Eyebrow),
     h('div', { class: 'lockup' }, h('span', { class: 'yr', 'aria-hidden': 'true' }, L.Year), h('h1', null, L.Title)),
     h('span', { class: 'sub1' }, L.Subtitle),
     h('p', null, L.Intro),
-    h('label', { for: 'uname' }, L['Username label']),
-    un,
     h('div', { class: 'row' }, sb, skip),
-    h('div', { class: 'fine' }, L['Sign-in note']),
   );
   const signin = h('div', { class: 'signin', id: 'signin' }, h('div', { class: 'landing' }, form));
 
@@ -821,38 +814,23 @@ function decorateIntro(block) {
     ui.classList.add('on');
     gtags.classList.remove('off');
     renderRound();
-    setToast(text(L['Welcome toast'], { user: G.user }));
+    setToast(text(L['Welcome toast'], { user: G.user || 'there' }));
     refit();
   }
 
   /* ---------- sign-in ---------- */
-  if (saved && saved.user) {
-    un.value = saved.user;
-    sb.disabled = false;
-  } else {
-    // Visitors are signed in to the portal, so prefill their name unless they've started typing.
-    signedInName().then((name) => {
-      if (!name || un.value.trim()) return;
-      un.value = name.slice(0, 40);
-      sb.disabled = false;
-    });
-  }
+  // Visitors are signed in to the portal, so the name comes from their session.
+  const userName = signedInName().then((name) => name || (saved && saved.user) || '');
   if (saved && saved.done) {
     skip.hidden = false;
-    skip.addEventListener('click', () => {
-      G.user = un.value.trim() || saved.user || '';
+    skip.addEventListener('click', async () => {
+      G.user = await userName;
       enter(saved.names || [], saved.lv, saved.rings);
     });
   }
-  un.addEventListener('input', () => { sb.disabled = !un.value.trim(); });
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const u = un.value.trim();
-    if (!u) {
-      un.focus();
-      return;
-    }
-    G.user = u;
+    G.user = await userName;
     ready.then(startGame);
   });
 
@@ -948,11 +926,11 @@ function decorateIntro(block) {
       posterImg.addEventListener('error', r, { once: true });
     });
   // Edge Delivery shows this section only once its first image (the poster) has loaded, so the
-  // username field can take focus 400 ms after that, as in the prototype, unless the user has
+  // Start button can take focus 400 ms after that, as in the prototype, unless the user has
   // already moved focus.
   posterLoaded.then(() => setTimeout(() => {
     if (document.activeElement && document.activeElement !== document.body) return;
-    try { un.focus({ preventScroll: true }); } catch { /* ignore */ }
+    try { sb.focus({ preventScroll: true }); } catch { /* ignore */ }
   }, 400));
   // In test mode the startup step is recorded, so a stalled start can be diagnosed.
   const stage = (name) => { if (T) window.BTA_TEST.introStage = name; };

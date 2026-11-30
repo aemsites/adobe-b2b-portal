@@ -40,7 +40,7 @@ Gamified sales-kickoff page migrated from `markszulc/portal` (DA `markszulc/port
 - **Shared code:** `scripts/bta/*`; Three.js r128 in `deps/three/` (eslint-ignored); default music `assets/bta/brandtheft-mix.mp3` (used when the authored Music link is `#`).
 - **Template:** metadata `template: bta` → ak.js loads `templates/bta/bta.css` (tokens, Manrope / Source Sans 3 `@font-face`, `body.bta-template` layout).
 - **DA content:** `/enablement/bta` (page), `/enablement/bta-nav` (header copy; override with `nav` metadata), `/enablement/data/bta.json` (multi-sheet game/account data — default for every block's `Data` row), `/enablement/bta.mp4`, poster `/enablement/.bta/bta-poster.jpg`.
-- **Username prefill:** `bta-intro` fills the sign-in field from `/auth/me` (`name`, else derived from `email`) via `signedInName()` in `scripts/bta/config.js`; a name saved from an earlier visit wins, and it never overwrites typed input.
+- **No sign-in form:** the intro card has just a **Start** button. The player name comes from `/auth/me` (`name`, else derived from `email`) via `signedInName()` in `scripts/bta/config.js`, falling back to a name saved on an earlier visit; the welcome toast says "Hi there" when there's none.
 - **Access:** `/enablement**` needs a staff-only CUG row (like `/adobe**`) applied via the DA Protected Pages tool.
 - Test: `?bta-test=1` gives deterministic 3D scenes; to skip the game in devtools, `document.dispatchEvent(new CustomEvent('bta:enter', { detail: { user: 'x' } }))`.
 
