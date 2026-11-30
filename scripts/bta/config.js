@@ -41,3 +41,31 @@ export function readBlockConfig(block) {
 export function markLoaded(block) {
   block.dataset.blockStatus = 'loaded';
 }
+
+/** Turns "martin.buergi@adobe.com" into "Martin Buergi". */
+export function nameFromEmail(email) {
+  const local = (email || '').split('@')[0];
+  return local
+    .split(/[._-]+/)
+    .filter((part) => part && !/\d/.test(part))
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(' ');
+}
+
+/**
+ * Display name of the signed-in user from the auth worker's /auth/me, or '' when signed out
+ * or the worker isn't in front (localhost). Never throws.
+ */
+export async function signedInName() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    const resp = await fetch('/auth/me', { credentials: 'same-origin', signal: ctrl.signal });
+    clearTimeout(timer);
+    const me = resp.ok ? await resp.json() : null;
+    if (!me?.authenticated) return '';
+    return (me.name || '').trim() || nameFromEmail(me.email);
+  } catch {
+    return '';
+  }
+}

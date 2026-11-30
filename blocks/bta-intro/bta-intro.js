@@ -15,7 +15,7 @@
  * trailer, Three.js and the game start once the poster has loaded. Signing in works before then,
  * and without WebGL the game is skipped and the naming dialog shows straight away.
  */
-import { toClassName, markLoaded } from '../../scripts/bta/config.js';
+import { toClassName, markLoaded, signedInName } from '../../scripts/bta/config.js';
 import loadData from '../../scripts/bta/data.js';
 import loadThree, { hasWebGL } from '../../scripts/bta/three.js';
 import { createCity, damp, footprint, startLoop } from '../../scripts/bta/city.js';
@@ -829,6 +829,13 @@ function decorateIntro(block) {
   if (saved && saved.user) {
     un.value = saved.user;
     sb.disabled = false;
+  } else {
+    // Visitors are signed in to the portal, so prefill their name unless they've started typing.
+    signedInName().then((name) => {
+      if (!name || un.value.trim()) return;
+      un.value = name.slice(0, 40);
+      sb.disabled = false;
+    });
   }
   if (saved && saved.done) {
     skip.hidden = false;
