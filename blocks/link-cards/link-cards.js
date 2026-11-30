@@ -53,6 +53,14 @@ export default function init(el) {
       card.append(p);
     }
 
+    // The title is the real link; the authored link text shows as a visual CTA
+    const ctaText = heading ? link.textContent.trim() : '';
+    const cta = document.createElement('span');
+    cta.className = 'lc-cta';
+    cta.setAttribute('aria-hidden', 'true');
+    cta.textContent = ctaText || 'Open';
+    card.append(cta);
+
     list.append(card);
   });
 

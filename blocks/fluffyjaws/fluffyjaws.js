@@ -59,7 +59,10 @@ export default function init(el) {
   const hint = document.createElement('p');
   hint.className = 'fj-hint';
   hint.textContent = 'Opens FluffyJaws in a new tab with your prompt filled in. Replace anything in [brackets] first.';
-  form.append(label, field, send, hint);
+  const composer = document.createElement('div');
+  composer.className = 'fj-composer';
+  composer.append(field, send);
+  form.append(label, composer, hint);
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
