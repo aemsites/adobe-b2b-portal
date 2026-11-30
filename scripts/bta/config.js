@@ -2,6 +2,8 @@
  * Block helpers from the aem.js boilerplate that ak.js does not provide.
  */
 
+import firstNameOf from '../utils/first-name.js';
+
 export function toClassName(name) {
   return typeof name === 'string'
     ? name
@@ -42,19 +44,9 @@ export function markLoaded(block) {
   block.dataset.blockStatus = 'loaded';
 }
 
-/** Turns "martin.buergi@adobe.com" into "Martin Buergi". */
-export function nameFromEmail(email) {
-  const local = (email || '').split('@')[0];
-  return local
-    .split(/[._-]+/)
-    .filter((part) => part && !/\d/.test(part))
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-    .join(' ');
-}
-
 /**
  * Session from the auth worker's /auth/me:
- *   { state: 'signed-in', name } with a session,
+ *   { state: 'signed-in', name } with a session (name = first name, may be ''),
  *   { state: 'signed-out' } when the worker answers without one (401),
  *   { state: 'unavailable' } where no worker is in front (aem.page, localhost) or on errors.
  * Never throws.
@@ -67,7 +59,7 @@ export async function getSession() {
     clearTimeout(timer);
     const me = await resp.json().catch(() => null);
     if (me?.authenticated) {
-      return { state: 'signed-in', name: (me.name || '').trim() || nameFromEmail(me.email) };
+      return { state: 'signed-in', name: firstNameOf(me) };
     }
     if (resp.status === 401 && me && me.authenticated === false) return { state: 'signed-out' };
     return { state: 'unavailable' };

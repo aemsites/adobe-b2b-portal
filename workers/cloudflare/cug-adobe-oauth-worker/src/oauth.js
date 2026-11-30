@@ -6,7 +6,32 @@
  *
  * User identity is extracted from the ID token JWT. The user's email domain
  * becomes their group for CUG access control (e.g., user@adobe.com → "adobe.com").
+ * The IMS ID token carries no name claims, so the display/first name comes from the
+ * IMS userinfo endpoint (best effort).
  */
+
+/** IMS userinfo URL: OAUTH_USERINFO_URL, else derived from an IMS /ims/token/v3 URL. */
+function userinfoUrl(env) {
+  if (env.OAUTH_USERINFO_URL) return env.OAUTH_USERINFO_URL;
+  const token = env.OAUTH_TOKEN_URL || '';
+  return token.endsWith('/ims/token/v3') ? token.replace(/\/ims\/token\/v3$/, '/ims/userinfo/v2') : null;
+}
+
+/** { name, firstName } from IMS userinfo; {} when unavailable. Never throws. */
+async function fetchProfile(env, accessToken) {
+  const url = userinfoUrl(env);
+  if (!url || !accessToken) return {};
+  try {
+    const resp = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+    if (!resp.ok) return {};
+    const info = await resp.json();
+    const firstName = (info.given_name || info.first_name || '').trim();
+    const name = (info.name || [firstName, info.family_name].filter(Boolean).join(' ')).trim();
+    return { ...(name && { name }), ...(firstName && { firstName }) };
+  } catch {
+    return {};
+  }
+}
 
 function base64url(bytes) {
   return btoa(String.fromCharCode(...bytes))
@@ -116,9 +141,16 @@ export async function handleCallback(request, env) {
   }
   const email = rawEmail.toLowerCase();
   const domain = email.split('@')[1] || '';
+  const profile = await fetchProfile(env, tokens.access_token);
+  const firstName = claims.given_name || profile.firstName;
 
   return {
-    userInfo: { email, name: claims.name || email, groups: [domain] },
+    userInfo: {
+      email,
+      name: claims.name || profile.name || email,
+      ...(firstName && { firstName }),
+      groups: [domain],
+    },
     originalUrl: stored.originalUrl,
   };
 }

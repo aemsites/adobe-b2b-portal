@@ -1,9 +1,9 @@
 import { expect } from '@esm-bundle/chai';
-import { firstNameFromEmail } from '../../blocks/fr-hero/fr-hero.js';
+import firstNameOf, { firstNameFromEmail } from '../../scripts/utils/first-name.js';
 import { parseDate, isNew } from '../../blocks/whats-new/whats-new.js';
 import { readRecentAccounts } from '../../blocks/recent-accounts/recent-accounts.js';
 
-describe('fr-hero: firstNameFromEmail', () => {
+describe('firstNameFromEmail', () => {
   it('capitalizes the first segment of the local part', () => {
     expect(firstNameFromEmail('jane.doe@adobe.com')).to.equal('Jane');
     expect(firstNameFromEmail('MAX_mustermann@adobe.com')).to.equal('Max');
@@ -12,6 +12,15 @@ describe('fr-hero: firstNameFromEmail', () => {
   it('returns empty for missing or id-like emails', () => {
     expect(firstNameFromEmail(undefined)).to.equal('');
     expect(firstNameFromEmail('u12345@adobe.com')).to.equal('');
+    expect(firstNameFromEmail('buergi@adobe.com')).to.equal('');
+  });
+});
+
+describe('firstNameOf', () => {
+  it('prefers firstName, then a real name, never the bare email', () => {
+    expect(firstNameOf({ firstName: 'Martin', name: 'Martin Buergi' })).to.equal('Martin');
+    expect(firstNameOf({ name: 'Martin Buergi', email: 'buergi@adobe.com' })).to.equal('Martin');
+    expect(firstNameOf({ name: 'buergi@adobe.com', email: 'buergi@adobe.com' })).to.equal('');
   });
 });
 

@@ -38,6 +38,7 @@ const LABELS = {
   'Dialog label': 'Brand Theft Auto',
   'Sign-in button': 'Start',
   'Skip button': 'Skip to my portal',
+  'Exit button': 'Exit to portal',
   'Sound on': 'Sound on',
   'Sound off': 'Sound off',
   'Sound on description': 'Play the trailer with sound',
@@ -192,7 +193,16 @@ function decorateIntro(block) {
   const panel = h('aside', { class: 'g-panel', id: 'gpanel', 'aria-label': L['Tactics label'] });
   const namer = h('div', { class: 'namer', id: 'namer', 'aria-label': L['Namer label'] });
   const toastEl = h('div', { class: 'g-toast', id: 'gtoast', 'aria-live': 'polite' });
-  const ui = h('div', { class: 'g-ui', id: 'gui' }, h('div', { class: 'g-top' }, head, meters), panel, namer, toastEl);
+  const exit = h('a', { class: 'g-exit', href: skipTo }, L['Exit button']);
+  const ui = h(
+    'div',
+    { class: 'g-ui', id: 'gui' },
+    h('div', { class: 'g-top' }, head, meters),
+    panel,
+    namer,
+    toastEl,
+    exit,
+  );
   const ghost = h('div', { class: 'ghost', id: 'ghost', hidden: true });
   const musicLabel = h('span', { class: 'lbl' }, L['Music on']);
   const mBtn = h(
