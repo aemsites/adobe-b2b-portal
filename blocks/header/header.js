@@ -295,6 +295,12 @@ async function decorateUserInfo(section) {
 async function decorateActionSection(section) {
   section.classList.add('actions-section');
   decorateUserInfo(section);
+  const container = section.querySelector('.default-content');
+  if (container) {
+    import('../whats-new/whats-new.js')
+      .then(({ mountWhatsNew }) => mountWhatsNew(container))
+      .catch(() => {});
+  }
 }
 
 async function decorateHeader(fragment) {

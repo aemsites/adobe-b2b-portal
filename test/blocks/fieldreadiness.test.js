@@ -1,6 +1,6 @@
 import { expect } from '@esm-bundle/chai';
 import firstNameOf, { firstNameFromEmail } from '../../scripts/utils/first-name.js';
-import { parseDate, isNew } from '../../blocks/whats-new/whats-new.js';
+import { parseEntries, hasUnseen, readSeen } from '../../blocks/whats-new/whats-new.js';
 import { readRecentAccounts } from '../../blocks/recent-accounts/recent-accounts.js';
 import { promptUrl } from '../../blocks/fluffyjaws/fluffyjaws.js';
 
@@ -25,23 +25,28 @@ describe('firstNameOf', () => {
   });
 });
 
-describe('whats-new: isNew', () => {
-  const now = Date.UTC(2026, 10, 29);
+describe('whats-new: parseEntries', () => {
+  const root = document.createElement('div');
+  root.innerHTML = `
+    <div><h3 id="ask-fj">Ask FluffyJaws</h3><p><a href="/media/demo.mp4">/media/demo.mp4</a></p><p>Prompt field.</p></div>
+    <div><h3>New Sales Plays!</h3><p>Two plays.</p></div>
+    <div><p><a href="https://example.com/notes">Release notes</a></p></div>`;
+  const { entries, footer } = parseEntries(root);
 
-  it('marks items after the last visit as new', () => {
-    const lastSeen = Date.UTC(2026, 10, 20);
-    expect(isNew(parseDate('2026-11-26'), lastSeen, now)).to.equal(true);
-    expect(isNew(parseDate('2026-11-10'), lastSeen, now)).to.equal(false);
+  it('reads one entry per headed section, with video and body', () => {
+    expect(entries.map((e) => e.id)).to.deep.equal(['ask-fj', 'new-sales-plays']);
+    expect(entries[0].videoSrc).to.equal('/media/demo.mp4');
+    expect(entries[0].body.map((p) => p.textContent)).to.deep.equal(['Prompt field.']);
   });
 
-  it('on a first visit, only the last 30 days count', () => {
-    expect(isNew(parseDate('2026-11-10'), null, now)).to.equal(true);
-    expect(isNew(parseDate('2026-10-15'), null, now)).to.equal(false);
+  it('uses heading-less sections as footer links', () => {
+    expect(footer.map((a) => a.textContent)).to.deep.equal(['Release notes']);
   });
 
-  it('never marks unparseable dates as new', () => {
-    expect(parseDate('Nov 26')).to.equal(null);
-    expect(isNew(parseDate('Nov 26'), null, now)).to.equal(false);
+  it('flags unseen entries', () => {
+    expect(hasUnseen(entries, ['ask-fj'])).to.equal(true);
+    expect(hasUnseen(entries, ['ask-fj', 'new-sales-plays'])).to.equal(false);
+    expect(readSeen({ getItem: () => 'oops' })).to.deep.equal([]);
   });
 });
 
