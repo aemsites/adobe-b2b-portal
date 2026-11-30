@@ -9,7 +9,7 @@ export default [
   ...airbnb,
 
   // Ignore patterns
-  { ignores: ['deps/**', 'eslint.config.js'] },
+  { ignores: ['deps/**', 'eslint.config.js', 'stardust/**'] },
 
   // Global settings for all files
   {

@@ -8,8 +8,12 @@
  * "{name}" is replaced with the signed-in user's first name from /auth/me.
  * Without a session (or on localhost, where the worker isn't in front) the
  * placeholder and its leading comma are dropped.
+ *
+ * The hero also switches its page into the portal home layout
+ * (`body.portal-page`, styles/portal.css): bento sections on desktop.
  */
 
+import { getConfig, loadStyle } from '../../scripts/ak.js';
 import firstNameOf from '../../scripts/utils/first-name.js';
 
 const NAME_TOKEN = /,?\s*\{name\}/;
@@ -32,10 +36,27 @@ async function personalize(heading) {
   heading.textContent = template.replace(NAME_TOKEN, '');
   const user = await fetchUser();
   const name = user?.authenticated ? firstNameOf(user) : '';
-  if (name) heading.textContent = template.replace('{name}', name);
+  if (!name) return;
+  const [before, after] = template.split('{name}');
+  const accent = document.createElement('span');
+  accent.className = 'hero-name';
+  accent.textContent = name;
+  heading.replaceChildren(before, accent, after);
 }
 
-export default function init(el) {
+function arrow() {
+  const span = document.createElement('span');
+  span.className = 'hero-action-arrow';
+  span.setAttribute('aria-hidden', 'true');
+  span.textContent = '\u2192';
+  return span;
+}
+
+export default async function init(el) {
+  const { codeBase = '' } = getConfig();
+  const theme = loadStyle(`${codeBase}/styles/portal.css`);
+  document.body.classList.add('portal-page');
+
   const [intro, actions] = [...el.querySelectorAll(':scope > div')];
   if (!intro) return;
 
@@ -49,18 +70,24 @@ export default function init(el) {
   const list = actions?.querySelector('ul');
   el.textContent = '';
   el.append(content);
-  if (!list) return;
 
-  const nav = document.createElement('nav');
-  nav.className = 'hero-actions';
-  nav.setAttribute('aria-label', 'Quick actions');
-  list.querySelectorAll('a').forEach((a, i) => {
-    a.className = i === 0 ? 'hero-action primary' : 'hero-action';
-    if (new URL(a.href, window.location.href).origin !== window.location.origin) {
-      a.target = '_blank';
-      a.rel = 'noopener';
-    }
-    nav.append(a);
-  });
-  el.append(nav);
+  if (list) {
+    const nav = document.createElement('nav');
+    nav.className = 'hero-actions';
+    nav.setAttribute('aria-label', 'Quick actions');
+    list.querySelectorAll('a').forEach((a, i) => {
+      a.className = i === 0 ? 'hero-action primary' : 'hero-action';
+      const label = document.createElement('span');
+      label.className = 'hero-action-label';
+      label.append(...a.childNodes);
+      a.append(label, arrow());
+      if (new URL(a.href, window.location.href).origin !== window.location.origin) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+      nav.append(a);
+    });
+    el.append(nav);
+  }
+  await theme;
 }

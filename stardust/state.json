@@ -1,0 +1,8 @@
+{
+  "_provenance": "stardust master — portal redesign; abbreviated pipeline (see direction.md § Named deviation)",
+  "flow": "redesign",
+  "flowSource": "explicit",
+  "pages": {
+    "adobe/portal": { "status": "approved", "history": [{ "status": "approved", "approvedBy": "autopilot", "note": "blocks restyled in place" }] }
+  }
+}

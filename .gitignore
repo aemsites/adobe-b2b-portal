@@ -13,3 +13,8 @@ helix-importer-ui
 .playwright-mcp
 
 workers/cloudflare/cug-adobe-oauth-worker/.env
+
+# >>> stardust
+.env
+.env.*
+# <<< stardust
