@@ -635,13 +635,13 @@ html.locked body {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #ffd36e;
-  border: 1px solid #ffd36e;
-  color: #0a1022;
+  background: rgb(10 16 34 / 62%);
+  border: 1px solid rgb(160 190 255 / 30%);
+  color: #fff;
   border-radius: 18px;
   padding: 6px 12px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   backdrop-filter: blur(6px);
 }
@@ -696,13 +696,13 @@ html.locked body {
   right: 128px;
   bottom: 18px;
   z-index: 6;
-  background: rgb(10 16 34 / 62%);
-  border: 1px solid rgb(160 190 255 / 30%);
-  color: #fff;
+  background: #ffd36e;
+  border: 1px solid #ffd36e;
+  color: #0a1022;
   border-radius: 18px;
   padding: 6px 12px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.4;
   text-decoration: none;
   backdrop-filter: blur(6px);
