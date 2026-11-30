@@ -151,6 +151,7 @@ function decorateIntro(block) {
   const T = testMode();
   const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const trailer = linkOf(rows.trailer);
+  const skipTo = linkOf(rows['skip-link']) || config['skip-link'] || '/portal';
   const musicSrc = linkOf(rows.music) || DEFAULT_MUSIC;
   const VOL = Math.min(1, numberOf(rows['music-volume'], 0.22));
   const NEED = numberOf(rows['unlock-points'], 5);
@@ -820,18 +821,19 @@ function decorateIntro(block) {
 
   /* ---------- sign-in ---------- */
   // Both buttons need a portal session: signed-out visitors go through login first and come
-  // back with ?bta=start|skip, which resumes the action. Where there is no auth worker (aem.page,
-  // localhost) the buttons just work.
+  // back with ?bta=start, which resumes the game. Skip goes to the dashboard (block row
+  // `skip-link`, default /portal), through login when signed out. Where there is no
+  // auth worker (aem.page, localhost) the buttons just work.
   const session = getSession();
   const userName = session.then((ses) => ses.name || (saved && saved.user) || '');
   const actions = {
     start: () => ready.then(startGame),
-    skip: () => enter((saved && saved.names) || [], saved && saved.lv, saved && saved.rings),
+    skip: () => { window.location.href = skipTo; },
   };
   const run = async (action) => {
     const ses = await session;
     if (ses.state === 'signed-out') {
-      loginAndReturn(action);
+      loginAndReturn(action === 'skip' ? skipTo : action);
       return;
     }
     G.user = await userName;
