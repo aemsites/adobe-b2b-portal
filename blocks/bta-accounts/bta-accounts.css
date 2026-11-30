@@ -1,0 +1,591 @@
+/*
+ * Ported from prototype/sko-portal.html (accounts view, plan, story, meter). Keep values exact.
+ * Rules keep the prototype's order; the selectors no-descending-specificity flags match different
+ * elements.
+ */
+/* stylelint-disable no-descending-specificity */
+.bta-accounts {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px));
+}
+
+.bta-accounts h2 {
+  font-family: var(--bta-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+  text-wrap: balance;
+}
+
+.bta-accounts h3 {
+  font-family: var(--bta-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0 0 8px;
+}
+
+.bta-accounts .num {
+  font-variant-numeric: tabular-nums;
+}
+
+.bta-accounts .lead {
+  color: var(--bta-muted);
+  margin: 0 0 20px;
+  max-width: 68ch;
+}
+
+.bta-accounts .eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bta-muted);
+}
+
+.bta-accounts .crumb {
+  color: var(--bta-muted);
+  font-size: 13px;
+}
+
+.bta-accounts .panel {
+  background: var(--bta-surface);
+  border: 1px solid var(--bta-line);
+  border-radius: 8px;
+}
+
+/* summary and product mix */
+.bta-accounts .summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.bta-accounts .total {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bta-accounts .total .big {
+  font-family: var(--bta-display);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.bta-accounts .total .sub {
+  color: var(--bta-muted);
+  font-size: 14px;
+}
+
+.bta-accounts .mix {
+  padding: 18px 20px;
+}
+
+.bta-accounts .bar {
+  display: flex;
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--bta-surface-2);
+  margin: 10px 0 12px;
+  gap: 2px;
+}
+
+.bta-accounts .bar span {
+  display: block;
+  height: 100%;
+}
+
+.bta-accounts .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 14px;
+}
+
+.bta-accounts .legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+
+.bta-accounts .c1 { background: var(--bta-accent); }
+.bta-accounts .c2 { background: var(--bta-p2); }
+.bta-accounts .c3 { background: var(--bta-p3); }
+.bta-accounts .c4 { background: var(--bta-p4); }
+.bta-accounts .c5 { background: var(--bta-p5); }
+.bta-accounts .c6 { background: var(--bta-p6); }
+.bta-accounts .c7 { background: var(--bta-p7); }
+
+/* account list */
+.bta-accounts .work {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.bta-accounts .list {
+  overflow: hidden;
+}
+
+.bta-accounts .list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--bta-line);
+}
+
+.bta-accounts .sort {
+  background: var(--bta-surface-2);
+  border: 1px solid var(--bta-line);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: var(--bta-fg);
+  font-family: inherit;
+}
+
+.bta-accounts .acct {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--bta-line);
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.bta-accounts .acct:last-child {
+  border-bottom: 0;
+}
+
+.bta-accounts .acct:hover {
+  background: var(--bta-surface-2);
+}
+
+.bta-accounts .acct[aria-current='true'] {
+  background: var(--bta-accent-soft);
+  box-shadow: inset 3px 0 0 var(--bta-accent);
+}
+
+.bta-accounts .acct .row1 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.bta-accounts .acct .row2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--bta-muted);
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.bta-accounts .pill {
+  display: inline-block;
+  border-radius: 10px;
+  padding: 1px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bta-accounts .pill.good {
+  background: var(--bta-good-soft);
+  color: var(--bta-good);
+}
+
+.bta-accounts .pill.warn {
+  background: var(--bta-warn-soft);
+  color: var(--bta-warn);
+}
+
+.bta-accounts .pill.crit {
+  background: var(--bta-crit-soft);
+  color: var(--bta-crit);
+}
+
+.bta-accounts .pill.info {
+  background: var(--bta-accent-soft);
+  color: var(--bta-accent);
+}
+
+.bta-accounts .pill.idle {
+  background: var(--bta-surface-2);
+  color: var(--bta-muted);
+}
+
+/* detail pane */
+.bta-accounts .detail {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bta-accounts .d-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.bta-accounts .d-head .val {
+  text-align: right;
+}
+
+.bta-accounts .d-head .val b {
+  font-family: var(--bta-display);
+  font-size: 28px;
+  display: block;
+  line-height: 1.1;
+}
+
+.bta-accounts .seg {
+  display: inline-flex;
+  border: 1px solid var(--bta-line);
+  border-radius: 8px;
+  overflow: hidden;
+  align-self: flex-start;
+}
+
+.bta-accounts .seg button {
+  background: var(--bta-surface);
+  border: 0;
+  padding: 7px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--bta-muted);
+}
+
+.bta-accounts .seg button + button {
+  border-left: 1px solid var(--bta-line);
+}
+
+.bta-accounts .seg button[aria-pressed='true'] {
+  background: var(--bta-accent);
+  color: var(--bta-accent-fg);
+}
+
+/* account plan */
+.bta-accounts .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.bta-accounts .fact {
+  background: var(--bta-surface-2);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.bta-accounts .fact .k {
+  font-size: 12px;
+  color: var(--bta-muted);
+  font-weight: 600;
+}
+
+.bta-accounts .fact .v {
+  font-weight: 600;
+}
+
+.bta-accounts .insight {
+  margin: 0;
+  max-width: 70ch;
+}
+
+.bta-accounts .play {
+  border: 1px solid var(--bta-accent);
+  border-radius: 8px;
+  padding: 16px 18px;
+  background: var(--bta-accent-soft);
+}
+
+.bta-accounts .play h3 {
+  margin: 2px 0 6px;
+}
+
+.bta-accounts .talk {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  background: var(--bta-surface);
+  border-radius: 6px;
+  border: 1px solid var(--bta-line);
+  font-size: 15px;
+}
+
+.bta-accounts .cols,
+.bta-accounts .split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.bta-accounts .steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bta-accounts .brk {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bta-accounts .brk-row {
+  display: grid;
+  grid-template-columns: 130px 1fr 54px;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.bta-accounts .track {
+  height: 10px;
+  background: var(--bta-surface-2);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.bta-accounts .track span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+
+.bta-accounts .reports {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bta-accounts .report {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--bta-line);
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.bta-accounts .report span:last-child {
+  color: var(--bta-muted);
+  white-space: nowrap;
+}
+
+/* tell the story */
+.bta-accounts .inj {
+  background: var(--bta-accent-soft);
+  color: var(--bta-accent);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.bta-accounts .built {
+  font-size: 14px;
+  color: var(--bta-muted);
+  background: var(--bta-surface-2);
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+
+.bta-accounts .open {
+  border: 1px solid var(--bta-line);
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+
+.bta-accounts .open q {
+  font-size: 19px;
+  line-height: 1.45;
+  font-weight: 600;
+  display: block;
+  margin: 6px 0 10px;
+  quotes: none;
+}
+
+.bta-accounts .for-you {
+  font-size: 14px;
+  color: var(--bta-muted);
+  border-top: 1px solid var(--bta-line);
+  padding-top: 10px;
+}
+
+.bta-accounts .parts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bta-accounts .part {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 16px;
+  border: 1px solid var(--bta-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.bta-accounts .frame {
+  background: var(--bta-surface-2);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.bta-accounts .frame span {
+  color: var(--bta-muted);
+  font-size: 13px;
+}
+
+.bta-accounts .say {
+  padding: 14px 16px;
+}
+
+.bta-accounts .say p {
+  margin: 0 0 8px;
+}
+
+.bta-accounts .say .show {
+  margin: 0;
+  font-size: 14px;
+  color: var(--bta-muted);
+  border-top: 1px solid var(--bta-line);
+  padding-top: 8px;
+}
+
+.bta-accounts .split p {
+  margin: 0;
+}
+
+/* commitment meter */
+.bta-accounts .meter {
+  border: 1px solid var(--bta-line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  background: var(--bta-surface-2);
+}
+
+.bta-accounts .m-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.bta-accounts .m-head > b {
+  font-family: var(--bta-display);
+  font-size: 20px;
+}
+
+.bta-accounts .stgs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.bta-accounts .stg {
+  border-top: 4px solid var(--bta-line);
+  padding-top: 6px;
+  font-size: 12px;
+  color: var(--bta-muted);
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.bta-accounts .stg b {
+  color: var(--bta-fg);
+  font-size: 13px;
+}
+
+.bta-accounts .stg.past {
+  border-top-color: var(--bta-good);
+}
+
+.bta-accounts .stg.now {
+  border-top-color: var(--bta-accent);
+}
+
+.bta-accounts .stg.now b {
+  color: var(--bta-accent);
+}
+
+.bta-accounts .meter-note {
+  margin-top: 8px;
+}
+
+.bta-accounts .commit {
+  margin-top: 12px;
+  background: none;
+  border: 1.5px solid var(--bta-accent);
+  color: var(--bta-accent);
+  border-radius: 18px;
+  padding: 5px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bta-accounts .commit:hover {
+  background: var(--bta-accent-soft);
+}
+
+.bta-accounts .commit.done {
+  background: var(--bta-good);
+  border-color: var(--bta-good);
+  color: var(--bta-surface);
+}
+
+@media (width <= 860px) {
+  .bta-accounts .summary,
+  .bta-accounts .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bta-accounts .d-head .val {
+    text-align: left;
+  }
+
+  .bta-accounts .brk-row {
+    grid-template-columns: 110px 1fr 50px;
+  }
+}
+
+@media (width <= 600px) {
+  .bta-accounts .part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bta-accounts .track span,
+  .bta-accounts .bar span {
+    transition: width 0.3s ease;
+  }
+}

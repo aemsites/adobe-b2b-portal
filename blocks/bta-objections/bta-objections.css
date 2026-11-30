@@ -1,0 +1,236 @@
+/* Ported from prototype/sko-portal.html (objections). Keep values exact. */
+.bta-objections {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px));
+}
+
+.bta-objections h2 {
+  font-family: var(--bta-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 2px 0 4px;
+  text-wrap: balance;
+}
+
+.bta-objections .eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bta-muted);
+}
+
+.bta-objections .panel {
+  background: var(--bta-surface);
+  border: 1px solid var(--bta-line);
+  border-radius: 8px;
+}
+
+.bta-objections .objs {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+}
+
+.bta-objections .objs-left {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bta-objections .objs-right {
+  padding: 22px 20px;
+  border-left: 1px solid var(--bta-line);
+  background: var(--bta-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* flip card */
+.bta-objections .flip {
+  perspective: 1400px;
+}
+
+.bta-objections .flip-in {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bta-objections .flip.on .flip-in {
+  transform: rotateY(180deg);
+}
+
+.bta-objections .face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  border-radius: 12px;
+  padding: 22px 24px;
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bta-objections .face.front {
+  background: var(--bta-flip-gradient);
+  color: #fff;
+}
+
+.bta-objections .face.back {
+  transform: rotateY(180deg);
+  background: var(--bta-surface);
+  border: 1px solid var(--bta-accent);
+}
+
+.bta-objections .face .q {
+  font-family: var(--bta-display);
+  font-size: clamp(20px, 2.6vw, 26px);
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.bta-objections .face .lab {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.bta-objections .face .lab.you {
+  color: var(--bta-accent);
+}
+
+.bta-objections .face.back p {
+  margin: 0;
+}
+
+.bta-objections .face.back .show {
+  font-size: 14px;
+  color: var(--bta-muted);
+  border-top: 1px solid var(--bta-line);
+  padding-top: 10px;
+}
+
+.bta-objections .face .push {
+  margin-top: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bta-objections .face .btn {
+  border: 1.5px solid transparent;
+  border-radius: 18px;
+  padding: 5px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bta-objections .face.front .btn {
+  background: var(--bta-chosen);
+  color: var(--bta-ink);
+}
+
+.bta-objections .face .btn.back {
+  background: none;
+  border-color: var(--bta-line);
+  color: var(--bta-fg);
+}
+
+.bta-objections .face .btn.back:hover {
+  background: var(--bta-surface-2);
+}
+
+.bta-objections .face .link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-weight: 600;
+  color: var(--bta-accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* the deck */
+.bta-objections .olist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bta-objections .oi {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 8px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.bta-objections .oi:hover {
+  background: var(--bta-surface);
+}
+
+.bta-objections .oi[aria-current='true'] {
+  background: var(--bta-surface);
+  box-shadow: inset 3px 0 0 var(--bta-accent);
+}
+
+.bta-objections .oi .tick {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--bta-line);
+  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  color: #fff;
+}
+
+.bta-objections .oi.seen .tick {
+  background: var(--bta-good);
+  border-color: var(--bta-good);
+}
+
+.bta-objections .oi .today {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bta-accent);
+  margin-left: 6px;
+}
+
+@media (width <= 860px) {
+  .bta-objections .objs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bta-objections .objs-right {
+    border-left: 0;
+    border-top: 1px solid var(--bta-line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bta-objections .flip-in {
+    transition: none;
+  }
+}

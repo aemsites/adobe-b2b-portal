@@ -33,6 +33,16 @@ Header changes: `nav` metadata overrides the nav fragment path (`header` metadat
 
 Open questions: FluffyJaws deep-link format (URL params/API?) — links are placeholders; account data beyond the existing pages (keep Salesforce as system of record); leaderboard/badges need privacy + works-council review (see Telemetry — emails are never sent to analytics).
 
+### Enablement: Brand Theft Auto (`/enablement/bta`)
+
+Gamified sales-kickoff page migrated from `markszulc/portal` (DA `markszulc/portal/index`). Only the runtime code came across — no tests, prototype or boilerplate.
+- **Blocks:** `bta-intro` (trailer, sign-in, three-round street game; fires `bta:enter`), `bta-skyline` (Three.js city), `bta-accounts`, `bta-objections`, `bta-header` (used as the page header via metadata `header: bta-header`). Portal blocks wait for `bta:enter` via `whenPortalReady()` in `scripts/bta/state.js`, which watches `data-block-status="loaded"` — ak.js doesn't set it, so `bta-intro`/`bta-header` call `markLoaded()` from `scripts/bta/config.js` (also holds `readBlockConfig`, ported from aem.js).
+- **Shared code:** `scripts/bta/*`; Three.js r128 in `deps/three/` (eslint-ignored); default music `assets/bta/brandtheft-mix.mp3` (used when the authored Music link is `#`).
+- **Template:** metadata `template: bta` → ak.js loads `templates/bta/bta.css` (tokens, Manrope / Source Sans 3 `@font-face`, `body.bta-template` layout).
+- **DA content:** `/enablement/bta` (page), `/enablement/bta-nav` (header copy; override with `nav` metadata), `/enablement/data/bta.json` (multi-sheet game/account data — default for every block's `Data` row), `/enablement/bta.mp4`, poster `/enablement/.bta/bta-poster.jpg`.
+- **Access:** `/enablement**` needs a staff-only CUG row (like `/adobe**`) applied via the DA Protected Pages tool.
+- Test: `?bta-test=1` gives deterministic 3D scenes; to skip the game in devtools, `document.dispatchEvent(new CustomEvent('bta:enter', { detail: { user: 'x' } }))`.
+
 ## Project Structure
 
 ```
