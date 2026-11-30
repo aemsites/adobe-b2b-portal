@@ -2,6 +2,7 @@ import { expect } from '@esm-bundle/chai';
 import firstNameOf, { firstNameFromEmail } from '../../scripts/utils/first-name.js';
 import { parseDate, isNew } from '../../blocks/whats-new/whats-new.js';
 import { readRecentAccounts } from '../../blocks/recent-accounts/recent-accounts.js';
+import { promptUrl } from '../../blocks/fluffyjaws/fluffyjaws.js';
 
 describe('firstNameFromEmail', () => {
   it('capitalizes the first segment of the local part', () => {
@@ -59,5 +60,12 @@ describe('recent-accounts: readRecentAccounts', () => {
 
   it('returns [] for corrupt storage', () => {
     expect(readRecentAccounts(fake('{nope'))).to.deep.equal([]);
+  });
+});
+
+describe('promptUrl', () => {
+  it('builds a FluffyJaws link with %20-encoded spaces, dropping any existing query', () => {
+    expect(promptUrl('https://fluffyjaws.adobe.com/fp/brand-experiences?prompt=old', ' Prep me for [company], now? '))
+      .to.equal('https://fluffyjaws.adobe.com/fp/brand-experiences?prompt=Prep%20me%20for%20%5Bcompany%5D%2C%20now%3F');
   });
 });
