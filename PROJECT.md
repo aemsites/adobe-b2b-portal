@@ -27,11 +27,12 @@ New blocks (all localStorage-backed for now; move to a per-user worker store onc
 - **whats-new** — rows `date (YYYY-MM-DD) | title/link + desc | tag`. "New" badge for items after the last visit (`fr-whats-new-seen`); first visit = last 30 days.
 - **checklist** — rows of `link + desc`; a step completes when opened or ticked. Progress bar; state in `fr-checklist:<path>`.
 - **link-cards** — rows `tag | title + desc + link`; whole card clickable via a stretched title link; external links open in a new tab.
+- **fluffyjaws** — "Ask FluffyJaws" section (id `#fluffyjaws`, linked from the hero and checklist): prompt field + send button that opens FluffyJaws (Brand Experience HQ) in a **new tab** with `?prompt=` pre-filled (`encodeURIComponent`, so `%20` like the team's links; FluffyJaws can't be framed because of Adobe sign-in). Rows: `Link | URL` (default `https://fluffyjaws.adobe.com/fp/brand-experiences`), optional `Placeholder`, `Button`; every other row is `label | prompt` → a suggestion chip that fills the field and selects the first `[placeholder]`. Enter sends, Shift+Enter = newline. Future API integration: pass `"fluffyPackSlug": "brand-experiences"`; account report lookups work only in the FluffyJaws web app, not the API.
 - **recent-accounts** — reads customer-picker's existing `cp-recent-accounts` (no new tracking); authored row = empty state + "All accounts" link. Only same-origin `/…` folders are rendered.
 
 Header changes: `nav` metadata overrides the nav fragment path (`header` metadata can't — ak.js also uses it as the header block name); main-nav links without a mega-menu now navigate instead of being swallowed by `preventDefault`.
 
-Open questions: FluffyJaws deep-link format (URL params/API?) — links are placeholders; account data beyond the existing pages (keep Salesforce as system of record); leaderboard/badges need privacy + works-council review (see Telemetry — emails are never sent to analytics).
+Open questions: account data beyond the existing pages (keep Salesforce as system of record); leaderboard/badges need privacy + works-council review (see Telemetry — emails are never sent to analytics).
 
 ### Enablement: Brand Theft Auto (`/enablement/bta`)
 
