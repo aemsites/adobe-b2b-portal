@@ -223,7 +223,7 @@ export async function composeDashboard(main, pathname = window.location.pathname
       title: 'Sell with confidence',
       copy: 'Brush up on the sales plays and prep your next customer conversation.',
       links: [
-        ['/portal', 'Field readiness portal'],
+        ['/adobe/portal', 'Field readiness portal'],
         [FLUFFYJAWS_URL, 'Ask FluffyJaws'],
         [DEMO_ACCOUNT, 'Open demo account'],
       ],
