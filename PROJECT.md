@@ -14,6 +14,25 @@ The current content is a **sample report for Nike**, used during development. In
 ### Pages
 - `/docs/sales-playbook` — **internal seller playbook**: how to read, present, and defend a Digital Opportunity Report so any seller can pitch a portal landing page. Staff-only, linked from the staff dashboard (`/adobe/dashboard`). Authored in DA from existing report blocks (`report-cards`, `table`, `report-callout`) plus the `copy-markdown` button and the `docs` theme block. Opens with a `docs` block that switches the page into the documentation theme (`blocks/docs/docs.css`). (`advanced-tabs` was deliberately avoided — its decorator hijacks every sibling `.section` in `main` as a tab panel, which breaks a long multi-section page.)
 
+## Field Readiness portal (in progress)
+
+Direction: turn the portal into an internal **field-readiness** site for Adobe sellers — (1) learn sales plays fast, (2) jump into **FluffyJaws** to prepare a sales discussion, (3) work with **accounts** (the existing `/accounts/<letter>/<slug>/` pages + `/data/account-list.json`, owned by another team — extend, don't replace), (4) **gamified learning** with first-login pages.
+
+**Information architecture.** Nav: Home · Sales plays · Accounts · Learn · Tools. `/` Home (dashboard) · `/plays/<slug>` (one template per play, indexed into `/data/plays.json`) · `/accounts/…` (existing) · `/learn/` (welcome/first-login, paths, what's new, quizzes) · Tools (FluffyJaws etc.; don't use `/tools/` — that's the code folder for authoring tools). `/adobe/dashboard` (customer-picker) stays as the account/report finder. New top-level paths need staff-only CUG rows like `/adobe**`.
+
+**Draft Home** — `drafts/fieldreadiness/index.html` (static full document) with its own nav fragment `drafts/fieldreadiness/nav.html`, selected via `<meta name="nav">`. Authored in DA at `/drafts/buergi/fieldreadiness/index` + `/nav` (page metadata `nav` = `/drafts/buergi/fieldreadiness/nav`). Preview locally with any static server (`python3 -m http.server 3150` → `/drafts/fieldreadiness/index.html`); `aem up` currently crashes in git worktrees on the `fsmonitor--daemon.ipc` socket.
+
+New blocks (all localStorage-backed for now; move to a per-user worker store once learning progress must follow the user across devices):
+- **fr-hero** — eyebrow, `<h1>` with optional `{name}` (first name from `/auth/me`, dropped when signed out), row 2 = quick-action links (first is primary).
+- **whats-new** — rows `date (YYYY-MM-DD) | title/link + desc | tag`. "New" badge for items after the last visit (`fr-whats-new-seen`); first visit = last 30 days.
+- **checklist** — rows of `link + desc`; a step completes when opened or ticked. Progress bar; state in `fr-checklist:<path>`.
+- **link-cards** — rows `tag | title + desc + link`; whole card clickable via a stretched title link; external links open in a new tab.
+- **recent-accounts** — reads customer-picker's existing `cp-recent-accounts` (no new tracking); authored row = empty state + "All accounts" link. Only same-origin `/…` folders are rendered.
+
+Header changes: `nav` metadata overrides the nav fragment path (`header` metadata can't — ak.js also uses it as the header block name); main-nav links without a mega-menu now navigate instead of being swallowed by `preventDefault`.
+
+Open questions: FluffyJaws deep-link format (URL params/API?) — links are placeholders; account data beyond the existing pages (keep Salesforce as system of record); leaderboard/badges need privacy + works-council review (see Telemetry — emails are never sent to analytics).
+
 ## Project Structure
 
 ```

@@ -201,7 +201,8 @@ function decorateNavItem(li) {
   const link = li.querySelector(':scope > p > a');
   if (link) link.classList.add('main-nav-link');
   const menu = decorateMegaMenu(li) || decorateMenu(li);
-  if (!(menu || link)) return;
+  // Plain links (no menu) navigate normally; only menu triggers toggle.
+  if (!(menu && link)) return;
   link.addEventListener('click', (e) => {
     e.preventDefault();
     toggleMenu(li);
@@ -312,8 +313,9 @@ async function decorateHeader(fragment) {
  * @param {Element} el The header element
  */
 export default async function init(el) {
-  const headerMeta = getMetadata('header');
-  const path = headerMeta || HEADER_PATH;
+  // `header` metadata doubles as the header block name in ak.js, so a custom
+  // nav fragment path is passed via `nav` metadata instead.
+  const path = getMetadata('nav') || getMetadata('header') || HEADER_PATH;
   try {
     const fragment = await loadFragment(`${locale.prefix}${path}`);
     fragment.classList.add('header-content');
