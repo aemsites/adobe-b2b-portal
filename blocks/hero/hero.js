@@ -1,68 +1,66 @@
-function setBackgroundFocus(img) {
-  const { title } = img.dataset;
-  if (!title?.includes('data-focal')) return;
-  delete img.dataset.title;
-  const [x, y] = title.split(':')[1].split(',');
-  img.style.objectPosition = `${x}% ${y}%`;
+/**
+ * Hero: greeting + quick actions.
+ *
+ * Authored content model:
+ *   Row 1: eyebrow <p>, <h1> (may contain "{name}"), subtitle <p>
+ *   Row 2: <ul> of quick-action links (optional; the first is the primary CTA)
+ *
+ * "{name}" is replaced with the signed-in user's first name from /auth/me.
+ * Without a session (or on localhost, where the worker isn't in front) the
+ * placeholder and its leading comma are dropped.
+ */
+
+import firstNameOf from '../../scripts/utils/first-name.js';
+
+const NAME_TOKEN = /,?\s*\{name\}/;
+
+async function fetchUser() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2000);
+    const resp = await fetch('/auth/me', { signal: ctrl.signal });
+    clearTimeout(timer);
+    return resp.ok ? await resp.json() : null;
+  } catch {
+    return null;
+  }
 }
 
-function decorateBackground(bg) {
-  const bgPic = bg.querySelector('picture');
-  if (!bgPic) return;
+async function personalize(heading) {
+  const template = heading.textContent;
+  if (!NAME_TOKEN.test(template)) return;
+  heading.textContent = template.replace(NAME_TOKEN, '');
+  const user = await fetchUser();
+  const name = user?.authenticated ? firstNameOf(user) : '';
+  if (name) heading.textContent = template.replace('{name}', name);
+}
 
-  const img = bgPic.querySelector('img');
-  setBackgroundFocus(img);
+export default function init(el) {
+  const [intro, actions] = [...el.querySelectorAll(':scope > div')];
+  if (!intro) return;
 
-  const vidLink = bgPic.closest('a[href*=".mp4"]');
-  if (!vidLink) return;
-  const video = document.createElement('video');
-  video.src = vidLink.href;
-  video.loop = true;
-  video.muted = true;
-  video.inert = true;
-  video.setAttribute('playsinline', '');
-  video.setAttribute('preload', 'none');
-  video.load();
-  video.addEventListener('canplay', () => {
-    video.play();
-    bgPic.remove();
+  const content = intro.querySelector(':scope > div') || intro;
+  content.className = 'hero-intro';
+  const heading = content.querySelector('h1, h2');
+  const first = content.firstElementChild;
+  if (heading && first?.tagName === 'P') first.classList.add('hero-eyebrow');
+  if (heading) personalize(heading);
+
+  const list = actions?.querySelector('ul');
+  el.textContent = '';
+  el.append(content);
+  if (!list) return;
+
+  const nav = document.createElement('nav');
+  nav.className = 'hero-actions';
+  nav.setAttribute('aria-label', 'Quick actions');
+  list.querySelectorAll('a').forEach((a, i) => {
+    a.className = i === 0 ? 'hero-action primary' : 'hero-action';
+    if (new URL(a.href, window.location.href).origin !== window.location.origin) {
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
+    nav.append(a);
   });
-  vidLink.parentElement.append(video, bgPic);
-  vidLink.remove();
-}
-
-function decorateForeground(fg) {
-  const { children } = fg;
-  for (const [idx, child] of [...children].entries()) {
-    const heading = child.querySelector('h1, h2, h3, h4, h5, h6');
-    const text = heading || child.querySelector('p, a, ul');
-    if (heading) {
-      heading.classList.add('hero-heading');
-      const detail = heading.previousElementSibling;
-      if (detail) {
-        detail.classList.add('hero-detail');
-      }
-    }
-    // Determine foreground column types
-    if (text) {
-      child.classList.add('fg-text');
-      if (idx === 0) {
-        child.closest('.hero').classList.add('hero-text-start');
-      } else {
-        child.closest('.hero').classList.add('hero-text-end');
-      }
-    }
-  }
-}
-
-export default async function init(el) {
-  const rows = [...el.querySelectorAll(':scope > div')];
-  const fg = rows.pop();
-  fg.classList.add('hero-foreground');
-  decorateForeground(fg);
-  if (rows.length) {
-    const bg = rows.pop();
-    bg.classList.add('hero-background');
-    decorateBackground(bg);
-  }
+  el.append(nav);
 }
