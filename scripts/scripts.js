@@ -33,9 +33,18 @@ const decorateArea = ({ area = document }) => {
   eagerLoad(area, 'img');
 };
 
+async function composeRoute(pathname = window.location.pathname) {
+  if (pathname.replace(/\/$/, '') !== '/adobe/dashboard') return;
+  const main = document.querySelector('main');
+  if (!main?.querySelector('.customer-picker')) return;
+  const { composeDashboard } = await import('./dashboard-layout.js');
+  await composeDashboard(main, pathname);
+}
+
 export async function loadPage() {
   setConfig({ hostnames, locales, linkBlocks, components, decorateArea });
   await loadArea();
+  await composeRoute();
 }
 await loadPage();
 
