@@ -15,7 +15,7 @@
  * trailer, Three.js and the game start once the poster has loaded. Signing in works before then,
  * and without WebGL the game is skipped and the naming dialog shows straight away.
  */
-import { toClassName, markLoaded, signedInName } from '../../scripts/bta/config.js';
+import { toClassName, markLoaded, getSession, loginAndReturn } from '../../scripts/bta/config.js';
 import loadData from '../../scripts/bta/data.js';
 import loadThree, { hasWebGL } from '../../scripts/bta/three.js';
 import { createCity, damp, footprint, startLoop } from '../../scripts/bta/city.js';
@@ -170,7 +170,7 @@ function decorateIntro(block) {
   const soundLabel = h('span', { class: 'vl' }, L['Sound on']);
   const vSound = h('button', { type: 'button', class: 'vsound', id: 'vSound', 'aria-pressed': 'false' }, h('span', { 'aria-hidden': 'true' }, '♪'), ' ', soundLabel);
   const sb = h('button', { class: 'btn-p', id: 'signBtn', type: 'submit' }, L['Sign-in button']);
-  const skip = h('button', { class: 'btn-g', type: 'button', id: 'gskip', hidden: true }, L['Skip button']);
+  const skip = h('button', { class: 'btn-g', type: 'button', id: 'gskip' }, L['Skip button']);
   const form = h(
     'form',
     { class: 'card', id: 'signForm' },
@@ -819,20 +819,36 @@ function decorateIntro(block) {
   }
 
   /* ---------- sign-in ---------- */
-  // Visitors are signed in to the portal, so the name comes from their session.
-  const userName = signedInName().then((name) => name || (saved && saved.user) || '');
-  if (saved && saved.done) {
-    skip.hidden = false;
-    skip.addEventListener('click', async () => {
-      G.user = await userName;
-      enter(saved.names || [], saved.lv, saved.rings);
-    });
-  }
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  // Both buttons need a portal session: signed-out visitors go through login first and come
+  // back with ?bta=start|skip, which resumes the action. Where there is no auth worker (aem.page,
+  // localhost) the buttons just work.
+  const session = getSession();
+  const userName = session.then((ses) => ses.name || (saved && saved.user) || '');
+  const actions = {
+    start: () => ready.then(startGame),
+    skip: () => enter((saved && saved.names) || [], saved && saved.lv, saved && saved.rings),
+  };
+  const run = async (action) => {
+    const ses = await session;
+    if (ses.state === 'signed-out') {
+      loginAndReturn(action);
+      return;
+    }
     G.user = await userName;
-    ready.then(startGame);
+    actions[action]();
+  };
+  skip.addEventListener('click', () => run('skip'));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run('start');
   });
+  const resume = new URLSearchParams(window.location.search).get('bta');
+  if (actions[resume]) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('bta');
+    window.history.replaceState(null, '', url);
+    session.then((ses) => { if (ses.state !== 'signed-out') run(resume); });
+  }
 
   /* ---------- round panel input ---------- */
   panel.addEventListener('click', (e) => {

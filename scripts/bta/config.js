@@ -53,19 +53,32 @@ export function nameFromEmail(email) {
 }
 
 /**
- * Display name of the signed-in user from the auth worker's /auth/me, or '' when signed out
- * or the worker isn't in front (localhost). Never throws.
+ * Session from the auth worker's /auth/me:
+ *   { state: 'signed-in', name } with a session,
+ *   { state: 'signed-out' } when the worker answers without one (401),
+ *   { state: 'unavailable' } where no worker is in front (aem.page, localhost) or on errors.
+ * Never throws.
  */
-export async function signedInName() {
+export async function getSession() {
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 3000);
     const resp = await fetch('/auth/me', { credentials: 'same-origin', signal: ctrl.signal });
     clearTimeout(timer);
-    const me = resp.ok ? await resp.json() : null;
-    if (!me?.authenticated) return '';
-    return (me.name || '').trim() || nameFromEmail(me.email);
+    const me = await resp.json().catch(() => null);
+    if (me?.authenticated) {
+      return { state: 'signed-in', name: (me.name || '').trim() || nameFromEmail(me.email) };
+    }
+    if (resp.status === 401 && me && me.authenticated === false) return { state: 'signed-out' };
+    return { state: 'unavailable' };
   } catch {
-    return '';
+    return { state: 'unavailable' };
   }
+}
+
+/** Sends the visitor through login and back to this page with `?bta=<action>`. */
+export function loginAndReturn(action) {
+  const back = new URL(window.location.href);
+  back.searchParams.set('bta', action);
+  window.location.href = `/auth/portal?redirect=${encodeURIComponent(`${back.pathname}${back.search}`)}`;
 }
