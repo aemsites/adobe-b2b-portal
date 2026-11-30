@@ -56,6 +56,10 @@ export default function init(el) {
   nav.setAttribute('aria-label', 'Quick actions');
   list.querySelectorAll('a').forEach((a, i) => {
     a.className = i === 0 ? 'fr-hero-action primary' : 'fr-hero-action';
+    if (new URL(a.href, window.location.href).origin !== window.location.origin) {
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
     nav.append(a);
   });
   el.append(nav);

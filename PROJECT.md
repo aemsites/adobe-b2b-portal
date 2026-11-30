@@ -23,7 +23,7 @@ Direction: turn the portal into an internal **field-readiness** site for Adobe s
 **Draft Home** — `drafts/fieldreadiness/index.html` (static full document) with its own nav fragment `drafts/fieldreadiness/nav.html`, selected via `<meta name="nav">`. Authored in DA at `/drafts/buergi/fieldreadiness/index` + `/nav` (page metadata `nav` = `/drafts/buergi/fieldreadiness/nav`). Preview locally with any static server (`python3 -m http.server 3150` → `/drafts/fieldreadiness/index.html`); `aem up` currently crashes in git worktrees on the `fsmonitor--daemon.ipc` socket.
 
 New blocks (all localStorage-backed for now; move to a per-user worker store once learning progress must follow the user across devices):
-- **fr-hero** — eyebrow, `<h1>` with optional `{name}` (first name via `scripts/utils/first-name.js`: `/auth/me` `firstName`, else first word of a real `name`, else a `first.last@` email; dropped when unknown), row 2 = quick-action links (first is primary).
+- **fr-hero** — eyebrow, `<h1>` with optional `{name}` (first name via `scripts/utils/first-name.js`: `/auth/me` `firstName`, else first word of a real `name`, else a `first.last@` email; dropped when unknown), row 2 = quick-action links (first is primary; links to other sites open in a new tab).
 - **whats-new** — rows `date (YYYY-MM-DD) | title/link + desc | tag`. "New" badge for items after the last visit (`fr-whats-new-seen`); first visit = last 30 days.
 - **checklist** — rows of `link + desc`; a step completes when opened or ticked. Progress bar; state in `fr-checklist:<path>`.
 - **link-cards** — rows `tag | title + desc + link`; whole card clickable via a stretched title link; external links open in a new tab.
