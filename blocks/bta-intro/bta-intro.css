@@ -635,13 +635,13 @@ html.locked body {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgb(10 16 34 / 62%);
-  border: 1px solid rgb(160 190 255 / 30%);
-  color: #fff;
+  background: #ffd36e;
+  border: 1px solid #ffd36e;
+  color: #0a1022;
   border-radius: 18px;
   padding: 6px 12px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   backdrop-filter: blur(6px);
 }
@@ -714,7 +714,8 @@ html.locked body {
 
 .bta-intro .g-exit:hover,
 .bta-intro .g-exit:focus-visible {
-  border-color: #ffd36e;
+  background: #ffe39a;
+  border-color: #fff;
 }
 
 .bta-intro .g-ui.naming .g-exit {
