@@ -76,9 +76,16 @@ export async function getSession() {
   }
 }
 
-/** Sends the visitor through login and back to this page with `?bta=<action>`. */
-export function loginAndReturn(action) {
+/**
+ * Sends the visitor through login, then back to `target`: a path (starting with `/`),
+ * or an action name, which returns to this page with `?bta=<action>`.
+ */
+export function loginAndReturn(target) {
+  if (target.startsWith('/')) {
+    window.location.href = `/auth/portal?redirect=${encodeURIComponent(target)}`;
+    return;
+  }
   const back = new URL(window.location.href);
-  back.searchParams.set('bta', action);
+  back.searchParams.set('bta', target);
   window.location.href = `/auth/portal?redirect=${encodeURIComponent(`${back.pathname}${back.search}`)}`;
 }
