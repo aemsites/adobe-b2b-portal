@@ -7,7 +7,7 @@
  *   /auth/callback     — OAuth callback (exchanges code for tokens, creates session)
  *   /auth/logout       — Destroys session and logs out of Adobe IMS
  *   /auth/portal       — Redirects authenticated user based on group mapping
- *   /auth/me           — Returns current user info as JSON (email, name, groups)
+ *   /auth/me           — Returns current user info as JSON (email, name, firstName, groups)
  *   /auth/magiclink    — POST email, check CUG mapping, send signed magic link
  *   RUM / media        — Passed through to origin without auth
  *   Everything else    — Proxied to origin, then CUG headers are checked
@@ -213,6 +213,7 @@ const handleRequest = async (request, env) => {
       authenticated: true,
       email: session.email,
       name: session.name,
+      firstName: session.firstName || null,
       groups: session.groups,
       // How the session was established, and whether that proves the viewer is
       // the named user (interactive login vs. a link-borne session that could

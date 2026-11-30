@@ -691,6 +691,37 @@ html.locked body {
   left: 18px;
 }
 
+.bta-intro .g-exit {
+  position: absolute;
+  right: 128px;
+  bottom: 18px;
+  z-index: 6;
+  background: rgb(10 16 34 / 62%);
+  border: 1px solid rgb(160 190 255 / 30%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+}
+
+.bta-intro .g-ui.on .g-exit {
+  pointer-events: auto;
+}
+
+.bta-intro .g-exit:hover,
+.bta-intro .g-exit:focus-visible {
+  border-color: #ffd36e;
+}
+
+.bta-intro .g-ui.naming .g-exit {
+  right: auto;
+  left: 128px;
+}
+
 @media (width <= 760px) {
   .bta-intro .music {
     top: 12px;
@@ -709,7 +740,13 @@ html.locked body {
   }
 
   .bta-intro .g-top {
-    right: 64px;
+    right: 150px;
+  }
+
+  .bta-intro .g-exit,
+  .bta-intro .g-ui.naming .g-exit {
+    inset: 12px 64px auto auto;
+    padding: 5px 10px;
   }
 }
 

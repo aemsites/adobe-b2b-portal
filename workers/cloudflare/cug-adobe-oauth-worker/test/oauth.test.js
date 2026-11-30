@@ -93,6 +93,45 @@ describe('oauth', () => {
       vi.unstubAllGlobals();
     });
 
+    it('reads the first name from IMS userinfo when the ID token has none', async () => {
+      const state = 'test-state';
+      const tokens = { id_token: fakeJwt({ email: 'buergi@adobe.com' }), access_token: 'at' };
+      const profile = { given_name: 'Martin', family_name: 'Buergi', name: 'Martin Buergi' };
+      await env.SESSIONS.put(`pkce:${state}`, JSON.stringify({ verifier: 'v', originalUrl: '/' }));
+      const fetchMock = vi.fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify(tokens)))
+        .mockResolvedValueOnce(new Response(JSON.stringify(profile)));
+      vi.stubGlobal('fetch', fetchMock);
+
+      const imsEnv = { ...env, OAUTH_TOKEN_URL: 'https://ims-na1.adobelogin.com/ims/token/v3' };
+      const request = new Request(`https://mysite.com/auth/callback?code=c&state=${state}`);
+      const result = await handleCallback(request, imsEnv);
+
+      expect(fetchMock.mock.calls[1][0]).toBe('https://ims-na1.adobelogin.com/ims/userinfo/v2');
+      expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe('Bearer at');
+      expect(result.userInfo.firstName).toBe('Martin');
+      expect(result.userInfo.name).toBe('Martin Buergi');
+      vi.unstubAllGlobals();
+    });
+
+    it('still signs in when IMS userinfo fails', async () => {
+      const state = 'test-state';
+      const tokens = { id_token: fakeJwt({ email: 'buergi@adobe.com' }), access_token: 'at' };
+      await env.SESSIONS.put(`pkce:${state}`, JSON.stringify({ verifier: 'v', originalUrl: '/' }));
+      vi.stubGlobal('fetch', vi.fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify(tokens)))
+        .mockRejectedValueOnce(new Error('network')));
+
+      const imsEnv = { ...env, OAUTH_TOKEN_URL: 'https://ims-na1.adobelogin.com/ims/token/v3' };
+      const request = new Request(`https://mysite.com/auth/callback?code=c&state=${state}`);
+      const result = await handleCallback(request, imsEnv);
+
+      expect(result.userInfo.email).toBe('buergi@adobe.com');
+      expect(result.userInfo.name).toBe('buergi@adobe.com');
+      expect(result.userInfo.firstName).toBeUndefined();
+      vi.unstubAllGlobals();
+    });
+
     it('returns 502 when token exchange fails', async () => {
       const state = 'test-state';
       await env.SESSIONS.put(`pkce:${state}`, JSON.stringify({

@@ -140,6 +140,7 @@ export async function createSession(env, userInfo, ttl = SESSION_TTL) {
     iat: now,
     exp: now + ttl,
   };
+  if (userInfo.firstName) payload.firstName = userInfo.firstName;
   // Record how the session was minted so /auth/me can tell telemetry whether the
   // viewer's identity is proven (interactive login) or merely the link recipient.
   if (userInfo.method && AUTH_METHODS.includes(userInfo.method)) {

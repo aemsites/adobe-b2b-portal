@@ -10,14 +10,9 @@
  * placeholder and its leading comma are dropped.
  */
 
-const NAME_TOKEN = /,?\s*\{name\}/;
+import firstNameOf from '../../scripts/utils/first-name.js';
 
-export function firstNameFromEmail(email) {
-  const local = (email || '').split('@')[0];
-  const first = local.split(/[._-]/)[0];
-  if (!first || /\d/.test(first)) return '';
-  return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
-}
+const NAME_TOKEN = /,?\s*\{name\}/;
 
 async function fetchUser() {
   try {
@@ -36,7 +31,7 @@ async function personalize(heading) {
   if (!NAME_TOKEN.test(template)) return;
   heading.textContent = template.replace(NAME_TOKEN, '');
   const user = await fetchUser();
-  const name = user?.authenticated ? firstNameFromEmail(user.email) : '';
+  const name = user?.authenticated ? firstNameOf(user) : '';
   if (name) heading.textContent = template.replace('{name}', name);
 }
 
