@@ -60,7 +60,7 @@ describe('share API', () => {
     vi.clearAllMocks();
     resetCugSheetCache();
     resetShareTokenCache();
-    env = createMockEnv({ DA_TOKEN: 'da-token' });
+    env = createMockEnv({ DA_TOKEN: 'da-token', SHARE_EDIT: 'on' });
   });
 
   async function call(method, path, { email = 'jane@adobe.com', body, headers = {} } = {}) {
@@ -78,6 +78,14 @@ describe('share API', () => {
     fakeBackend([]);
     const resp = await worker.fetch(new Request('https://mysite.com/auth/accounts'), env);
     expect(resp.status).toBe(401);
+  });
+
+  it('refuses writes while SHARE_EDIT is off', async () => {
+    env.SHARE_EDIT = 'off';
+    const add = await call('POST', '/auth/share', { body: { path: '/accounts/a/acme/', email: 'bob@adobe.com' } });
+    expect(add.status).toBe(410);
+    const del = await call('DELETE', '/auth/share', { body: { path: '/accounts/a/acme/', email: 'bob@adobe.com' } });
+    expect(del.status).toBe(410);
   });
 
   it('adds an Adobe email to the account row, publishes it and notifies the recipient', async () => {

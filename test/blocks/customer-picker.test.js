@@ -84,8 +84,10 @@ describe('customer-picker › share-form', () => {
   describe('access manager', () => {
     let originalFetch;
     let calls;
+    let canEdit;
 
     beforeEach(() => {
+      canEdit = true;
       originalFetch = window.fetch;
       calls = [];
       window.fetch = async (url, init = {}) => {
@@ -93,7 +95,7 @@ describe('customer-picker › share-form', () => {
         if (init.method === 'POST') {
           return new Response(JSON.stringify({ result: 'added', notified: true, entries: ['jane@adobe.com', 'bob@adobe.com'] }));
         }
-        return new Response(JSON.stringify({ path: '/accounts/a/acme/', admin: false, entries: ['acme.com', 'jane@adobe.com'] }));
+        return new Response(JSON.stringify({ path: '/accounts/a/acme/', admin: false, canEdit, entries: ['acme.com', 'jane@adobe.com'] }));
       };
     });
 
@@ -114,6 +116,16 @@ describe('customer-picker › share-form', () => {
       expect(items.map((li) => li.querySelector('span').textContent)).to.deep.equal(['Anyone @acme.com', 'jane@adobe.com']);
       expect(items[0].querySelector('.cp-access-remove')).to.equal(null);
       expect(items[1].querySelector('.cp-access-remove')).to.exist;
+    });
+
+    it('is read-only when the worker does not allow edits', async () => {
+      canEdit = false;
+      const form = buildShareForm('/accounts/a/acme/');
+      await waitFor(() => form.querySelector('.cp-access-entry'));
+      expect(form.querySelectorAll('.cp-access-entry')).to.have.length(2);
+      expect(form.querySelector('.cp-access-remove')).to.equal(null);
+      expect(form.querySelector('form').hidden).to.equal(true);
+      expect(form.querySelector('.cp-share-notify').hidden).to.equal(true);
     });
 
     it('rejects non-Adobe emails locally and posts Adobe ones', async () => {

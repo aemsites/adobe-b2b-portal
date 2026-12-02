@@ -10,6 +10,9 @@
  *   POST   /auth/share   {path, email, notify?}  — give `email` access
  *   DELETE /auth/share   {path, email}           — remove an entry
  *
+ * Writes (POST/DELETE) are disabled (410) unless `SHARE_EDIT=on`; they need a
+ * DA write credential. While off, access is managed by editing the sheet in DA.
+ *
  * Anyone who can open an account may share it with another Adobe address and
  * remove email entries from it. Only admins may remove domain entries. A row is
  * never left empty: a row with no entries is ignored by the edge (cugsheet.js),
@@ -217,6 +220,10 @@ async function resolveAccount(path, email, env) {
   return { root, entries };
 }
 
+function shareEditEnabled(env) {
+  return String(env.SHARE_EDIT || '').toLowerCase() === 'on';
+}
+
 async function handleAccess(request, env, user) {
   const url = new URL(request.url);
   const account = await resolveAccount(url.searchParams.get('path'), user.email, env);
@@ -225,6 +232,7 @@ async function handleAccess(request, env, user) {
     path: account.root,
     entries: account.entries,
     admin: await isAdmin(user.email, env),
+    canEdit: shareEditEnabled(env),
   });
 }
 
@@ -314,6 +322,7 @@ export async function handleShareApi(request, env) {
     if (pathname === '/auth/accounts' && request.method === 'GET') return await handleAccounts(env, user);
     if (pathname === '/auth/access' && request.method === 'GET') return await handleAccess(request, env, user);
     if (pathname === '/auth/share' && ['POST', 'DELETE'].includes(request.method)) {
+      if (!shareEditEnabled(env)) return jsonResponse({ error: 'Sharing from the portal is not available yet.' }, 410);
       if (crossSite(request)) return jsonResponse({ error: 'Bad request.' }, 400);
       return request.method === 'POST'
         ? await handleAdd(request, env, user)

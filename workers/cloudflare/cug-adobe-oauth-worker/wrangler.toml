@@ -25,7 +25,9 @@ ALLOWED_LOGIN_DOMAINS = "adobe.com"
 STAFF_DOMAINS = "adobe.com"
 # Bootstrap admins (in addition to the "/admins" row of closed-user-groups.json).
 ADMIN_EMAILS = "buergi@adobe.com"
-# Sheet written by POST/DELETE /auth/share.
+# Sheet written by POST/DELETE /auth/share. SHARE_EDIT="on" enables those writes
+# (needs a DA write secret below); while "off", edit the sheet in DA directly.
+SHARE_EDIT = "off"
 DA_ORG = "aemsites"
 DA_SITE = "adobe-b2b-portal"
 # Legacy link logins (phase 2: password-protected microsites). "on" to enable.
@@ -40,7 +42,7 @@ STAFF_LOGIN = "off"
 # ORIGIN_AUTHENTICATION = "..."  (site token for the protected origin — required while the b2b origin returns 401 access-not-allowed)
 # APO_CLIENT_SECRET = "..."
 # APO_AUTHORIZATION_CODE = "..."  (optional — enables authorization_code IMS grant; treat as sensitive, it's redeemable for a token)
-# DA write credential for /auth/share (one of):
+# DA write credential for /auth/share, only needed when SHARE_EDIT="on" (one of):
 #   DA_TOKEN = "..."  (long-lived DA/IMS bearer token), or
 #   DA_CLIENT_ID / DA_CLIENT_SECRET = "..."  (IMS client-credentials technical account with write access to the site in DA; optional DA_SCOPE)
 # HLX_ADMIN_TOKEN = "..."  (optional — admin.hlx.page API key used to preview/publish the sheet; falls back to the DA token)

@@ -1,8 +1,9 @@
 /**
  * "People with access" controls for the customer picker. Lists who can open an
- * account (email domains and/or individual emails from closed-user-groups.json)
- * and lets anyone with access add another Adobe address or remove an email.
- * Only portal admins may remove domain entries. The worker (`/auth/access`,
+ * account (email domains and/or individual emails from closed-user-groups.json).
+ * When the worker reports `canEdit` (SHARE_EDIT=on), anyone with access can also
+ * add another Adobe address or remove an email; only portal admins may remove
+ * domain entries. Otherwise the list is read-only. The worker (`/auth/access`,
  * `/auth/share`) enforces every rule; this is just the UI.
  */
 
@@ -75,7 +76,7 @@ export function buildShareForm(path, { onChange } = {}) {
 
   const hint = document.createElement('p');
   hint.className = 'cp-share-hint';
-  hint.textContent = 'Only the people and email domains listed here can open this account after signing in with Adobe. Add a colleague\'s @adobe.com address to give them access.';
+  hint.textContent = 'Only the people and email domains listed here can open this account after signing in with Adobe.';
 
   const list = document.createElement('ul');
   list.className = 'cp-dialog-list cp-access-list';
@@ -84,6 +85,7 @@ export function buildShareForm(path, { onChange } = {}) {
 
   const form = document.createElement('form');
   form.className = 'cp-share-form';
+  form.hidden = true;
   const input = document.createElement('input');
   input.type = 'email';
   input.className = 'cp-share-input';
@@ -100,6 +102,7 @@ export function buildShareForm(path, { onChange } = {}) {
 
   const notifyLabel = document.createElement('label');
   notifyLabel.className = 'cp-share-notify';
+  notifyLabel.hidden = true;
   const notify = document.createElement('input');
   notify.type = 'checkbox';
   notify.checked = true;
@@ -119,6 +122,7 @@ export function buildShareForm(path, { onChange } = {}) {
   wrap.append(hint, list, form, notifyLabel, copyBtn, status);
 
   let admin = false;
+  let canEdit = false;
 
   function setStatus(message, kind) {
     status.textContent = message;
@@ -132,7 +136,9 @@ export function buildShareForm(path, { onChange } = {}) {
     if (!entries.length) {
       const empty = document.createElement('li');
       empty.className = 'cp-access-empty';
-      empty.textContent = 'No list of its own yet — the portal default applies. Adding someone creates one.';
+      empty.textContent = canEdit
+        ? 'No list of its own yet — the portal default applies. Adding someone creates one.'
+        : 'No list of its own yet — the portal default applies.';
       list.append(empty);
     }
     entries.forEach((entry) => {
@@ -141,7 +147,7 @@ export function buildShareForm(path, { onChange } = {}) {
       const label = document.createElement('span');
       label.textContent = entry.includes('@') ? entry : `Anyone @${entry}`;
       item.append(label);
-      if (entries.length > 1 && (admin || entry.includes('@'))) {
+      if (canEdit && entries.length > 1 && (admin || entry.includes('@'))) {
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'cp-access-remove';
@@ -181,12 +187,16 @@ export function buildShareForm(path, { onChange } = {}) {
       const { status: code, ok, data } = await api('GET', `/auth/access?path=${encodeURIComponent(path)}`);
       if (ok) {
         admin = data.admin === true;
+        canEdit = data.canEdit === true;
+        if (canEdit) {
+          hint.textContent += ' Add a colleague\'s @adobe.com address to give them access.';
+          form.hidden = false;
+          notifyLabel.hidden = false;
+        }
         renderList(data.entries || []);
       } else {
         list.setAttribute('aria-busy', 'false');
         setStatus(errorMessage(code, data, 'Could not load who has access.'), 'error');
-        form.hidden = true;
-        notifyLabel.hidden = true;
       }
     } catch {
       list.setAttribute('aria-busy', 'false');
