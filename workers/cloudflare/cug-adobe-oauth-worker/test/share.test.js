@@ -200,3 +200,57 @@ describe('share API', () => {
     expect(data.data).toHaveLength(2);
   });
 });
+
+describe('account index filtering', () => {
+  const sheet = [
+    { url: '/admins', 'cug-groups': 'boss@adobe.com' },
+    { url: '/accounts**', 'cug-groups': 'adobe.com' },
+    { url: '/accounts/0-0-demo-1**', 'cug-groups': 'buergi@adobe.com' },
+    { url: '/accounts/0-0-demo-2**', 'cug-groups': 'terinmez@adobe.com' },
+  ];
+  const index = [
+    { path: '/accounts/0-0-demo-1/' },
+    { path: '/accounts/0-0-demo-1/test/' },
+    { path: '/accounts/0-0-demo-2/' },
+    { path: '/accounts/s/sky/' },
+  ];
+  let env;
+
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    resetCugSheetCache();
+    env = createMockEnv();
+    vi.stubGlobal('fetch', vi.fn(async (input) => {
+      const url = typeof input === 'string' ? input : input.url;
+      if (url.includes('/closed-user-groups.json')) return Response.json({ total: sheet.length, data: sheet });
+      if (url.includes('/accounts/query-index.json')) {
+        return Response.json({ total: index.length, data: index }, {
+          headers: { 'x-aem-cug-required': 'true', 'x-aem-cug-groups': 'adobe.com' },
+        });
+      }
+      return new Response('not found', { status: 404 });
+    }));
+  });
+
+  async function paths(email) {
+    const token = await createSession(env, { email, groups: ['adobe.com'] });
+    const resp = await worker.fetch(new Request('https://mysite.com/accounts/query-index.json', {
+      headers: { Cookie: `auth_token=${token}` },
+    }), env);
+    expect(resp.headers.get('Cache-Control')).toBe('private, no-store');
+    const body = await resp.json();
+    expect(body.total).toBe(body.data.length);
+    return body.data.map((row) => row.path);
+  }
+
+  it('lists only the accounts a user can open', async () => {
+    expect(await paths('buergi@adobe.com')).toEqual([
+      '/accounts/0-0-demo-1/', '/accounts/0-0-demo-1/test/', '/accounts/s/sky/',
+    ]);
+    expect(await paths('terinmez@adobe.com')).toEqual(['/accounts/0-0-demo-2/', '/accounts/s/sky/']);
+  });
+
+  it('lists every account to admins', async () => {
+    expect(await paths('boss@adobe.com')).toHaveLength(4);
+  });
+});

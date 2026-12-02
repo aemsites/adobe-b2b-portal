@@ -124,7 +124,9 @@ and/or individual emails (`jane@adobe.com`), comma-separated. Only
 `ALLOWED_LOGIN_DOMAINS` (default `adobe.com`) may log in at all. Admins are
 listed in a `/admins` row (`cug-groups` = emails) plus the `ADMIN_EMAILS`
 var; they can open every account and remove domain entries. To make an
-account email-only, remove its domain entry.
+account email-only, remove its domain entry. The worker also filters
+`/accounts/query-index.json` per user, so the dashboard only lists accounts
+the viewer can open (admins see all).
 
 With `SHARE_EDIT="off"` (default) the customer picker's "People with access"
 list is read-only: give or remove access by editing the sheet in DA and

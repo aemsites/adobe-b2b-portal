@@ -236,6 +236,44 @@ async function handleAccess(request, env, user) {
   });
 }
 
+export const ACCOUNT_INDEX_PATH = '/accounts/query-index.json';
+
+/**
+ * Drop index rows for accounts `email` cannot open, so the dashboard only lists
+ * an account to the people on its sheet row. Admins see everything. If the
+ * sheet is unavailable, non-admins get an empty list (fail closed).
+ */
+export async function filterAccountIndex(response, email, env) {
+  if (!response.ok || await isAdmin(email, env)) return response;
+  let json;
+  try {
+    json = await response.clone().json();
+  } catch {
+    return response;
+  }
+  if (!Array.isArray(json?.data)) return response;
+  const entries = await cugSheetEntries(env);
+  const decisions = new Map();
+  const data = [];
+  for (const row of json.data) {
+    const root = accountRootFor(row?.path);
+    if (root) {
+      if (!decisions.has(root)) {
+        const groups = entries ? matchSheetEntry(entries, root)?.groups || [] : null;
+        decisions.set(root, groups ? await canAccessAccount(email, groups, root, env) : false);
+      }
+      if (decisions.get(root)) data.push(row);
+    }
+  }
+  const body = {
+    ...json, data, total: data.length, offset: 0, limit: data.length,
+  };
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  headers.set('Cache-Control', 'private, no-store');
+  return new Response(JSON.stringify(body), { status: response.status, headers });
+}
+
 async function handleAccounts(env, user) {
   const entries = (await cugSheetEntries(env)) || [];
   const admin = await isAdmin(user.email, env);
