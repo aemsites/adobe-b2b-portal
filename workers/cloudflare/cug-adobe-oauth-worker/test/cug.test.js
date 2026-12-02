@@ -3,6 +3,7 @@ import {
 } from 'vitest';
 import { checkCugAccess } from '../src/cug.js';
 import { resetCugSheetCache } from '../src/cugsheet.js';
+import { recordRecentGrant } from '../src/access.js';
 import { createMockEnv } from './helpers.js';
 
 function originResponse(headers = {}) {
@@ -91,8 +92,19 @@ describe('cug', () => {
   });
 
   describe('CUG required, with session, no group restriction', () => {
-    it('grants access to any authenticated user', async () => {
+    it('refuses a session outside the allowed login domains', async () => {
       const session = { email: 'alice@random.com', groups: ['random.com'] };
+      const resp = await checkCugAccess(
+        originResponse({ 'x-aem-cug-required': 'true' }),
+        session, request, env,
+      );
+
+      expect(resp.status).toBe(302);
+      expect(resp.headers.get('Location')).toBe('https://mysite.com/403');
+    });
+
+    it('grants access to any Adobe user', async () => {
+      const session = { email: 'alice@adobe.com', groups: ['adobe.com'] };
       const resp = await checkCugAccess(
         originResponse({ 'x-aem-cug-required': 'true' }),
         session, request, env,
@@ -132,12 +144,12 @@ describe('cug', () => {
       expect(resp.headers.get('Location')).toBe('https://mysite.com/403');
     });
 
-    it('handles whitespace in comma-separated groups', async () => {
-      const session = { email: 'bob@partner.com', groups: ['partner.com'] };
+    it('handles whitespace and mixed email/domain entries in the header', async () => {
+      const session = { email: 'bob@adobe.com', groups: ['adobe.com'] };
       const resp = await checkCugAccess(
         originResponse({
           'x-aem-cug-required': 'true',
-          'x-aem-cug-groups': 'adobe.com , partner.com',
+          'x-aem-cug-groups': 'partner.com , Bob@Adobe.com',
         }),
         session, request, env,
       );
@@ -181,26 +193,26 @@ describe('cug', () => {
     const accountRequest = new Request('https://mysite.com/accounts/f/freshpet/insights/x/');
     const staleHeaders = {
       'x-aem-cug-required': 'true',
-      'x-aem-cug-groups': 'adobe.com, semrush.com',
+      'x-aem-cug-groups': 'adobe.com',
     };
 
-    it('grants the customer when the sheet allows their domain but the header does not', async () => {
+    it('grants an Adobe user listed by email on the account row', async () => {
       stubSheet([
-        { url: '/accounts**', 'cug-groups': 'adobe.com, semrush.com' },
-        { url: '/accounts/f/freshpet**', 'cug-groups': 'adobe.com, semrush.com, freshpet.com' },
+        { url: '/accounts**', 'cug-groups': 'adobe.com' },
+        { url: '/accounts/f/freshpet**', 'cug-groups': 'freshpet.com, jane@adobe.com' },
       ]);
-      const session = { email: 'buyer@freshpet.com', groups: ['freshpet.com'] };
+      const session = { email: 'jane@adobe.com', groups: ['adobe.com'] };
 
       const resp = await checkCugAccess(originResponse(staleHeaders), session, accountRequest, env);
 
       expect(resp.status).toBe(200);
     });
 
-    it('still denies a domain neither the sheet nor the header allows', async () => {
+    it('denies an Adobe user the account row does not list', async () => {
       stubSheet([
-        { url: '/accounts/f/freshpet**', 'cug-groups': 'adobe.com, semrush.com, freshpet.com' },
+        { url: '/accounts/f/freshpet**', 'cug-groups': 'freshpet.com, jane@adobe.com' },
       ]);
-      const session = { email: 'eve@evil.com', groups: ['evil.com'] };
+      const session = { email: 'eve@adobe.com', groups: ['adobe.com'] };
 
       const resp = await checkCugAccess(originResponse(staleHeaders), session, accountRequest, env);
 
@@ -210,7 +222,7 @@ describe('cug', () => {
 
     it('narrows to the sheet when the sheet is stricter than the header', async () => {
       stubSheet([{ url: '/accounts/f/freshpet**', 'cug-groups': 'freshpet.com' }]);
-      const session = { email: 'rachel@semrush.com', groups: ['semrush.com'] };
+      const session = { email: 'rachel@adobe.com', groups: ['adobe.com'] };
 
       const resp = await checkCugAccess(originResponse(staleHeaders), session, accountRequest, env);
 
@@ -234,6 +246,36 @@ describe('cug', () => {
 
       expect(resp.status).toBe(200);
       expect(global.fetch).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('admins and recent shares', () => {
+    const accountRequest = new Request('https://mysite.com/accounts/f/freshpet/');
+    const headers = { 'x-aem-cug-required': 'true', 'x-aem-cug-groups': 'adobe.com' };
+    const session = { email: 'boss@adobe.com', groups: ['adobe.com'] };
+
+    it('lets an admin from the /admins row open any account', async () => {
+      stubSheet([
+        { url: '/admins', 'cug-groups': 'boss@adobe.com' },
+        { url: '/accounts/f/freshpet**', 'cug-groups': 'jane@adobe.com' },
+      ]);
+      const resp = await checkCugAccess(originResponse(headers), session, accountRequest, env);
+      expect(resp.status).toBe(200);
+    });
+
+    it('lets an admin from ADMIN_EMAILS open any account', async () => {
+      stubSheet([{ url: '/accounts/f/freshpet**', 'cug-groups': 'jane@adobe.com' }]);
+      const adminEnv = createMockEnv({ ADMIN_EMAILS: 'boss@adobe.com' });
+      const resp = await checkCugAccess(originResponse(headers), session, accountRequest, adminEnv);
+      expect(resp.status).toBe(200);
+    });
+
+    it('lets a just-shared recipient in before the sheet propagates', async () => {
+      stubSheet([{ url: '/accounts/f/freshpet**', 'cug-groups': 'jane@adobe.com' }]);
+      const kvEnv = createMockEnv();
+      await recordRecentGrant('/accounts/f/freshpet/', 'boss@adobe.com', kvEnv);
+      const resp = await checkCugAccess(originResponse(headers), session, accountRequest, kvEnv);
+      expect(resp.status).toBe(200);
     });
   });
 });

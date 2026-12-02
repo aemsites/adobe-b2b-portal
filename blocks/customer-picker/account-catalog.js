@@ -1,7 +1,7 @@
 /**
  * Pure helpers for the account catalog: turn the `/accounts/query-index.json`
- * rows into one entry per account, enrich them with closed-user-group email
- * domains, and search, sort and paginate them.
+ * rows into one entry per account, enrich them with who can open them (email
+ * domains and/or emails from `/auth/accounts`), and search, sort and paginate.
  */
 
 export const PAGE_SIZES = [25, 50, 100];
@@ -46,7 +46,7 @@ function splitList(value) {
   return String(value || '').split(/[\n,]+/).map((v) => v.trim()).filter(Boolean);
 }
 
-/** Map of account root → email domains from `/closed-user-groups.json`. */
+/** Map of account root → access entries (email domains and/or emails). */
 export function cugDomains(cugRows = []) {
   const map = new Map();
   cugRows.forEach((row) => {
@@ -54,6 +54,16 @@ export function cugDomains(cugRows = []) {
     const root = accountRoot(path);
     const domains = splitList(row?.['cug-groups']);
     if (root && domains.length) map.set(root, [...new Set([...(map.get(root) || []), ...domains])]);
+  });
+  return map;
+}
+
+/** Map of account root → whether the signed-in user can open it. */
+export function cugAccess(cugRows = []) {
+  const map = new Map();
+  cugRows.forEach((row) => {
+    const root = accountRoot(String(row?.url || '').replace(/\*+$/, ''));
+    if (root && typeof row.access === 'boolean' && !map.has(root)) map.set(root, row.access);
   });
   return map;
 }
@@ -67,10 +77,11 @@ function accountLabel(row, root) {
 /**
  * One entry per account root. The label comes from the root page's `account`
  * metadata, then its title, then the folder name. Sub-pages only bump the
- * last-modified date.
+ * last-modified date. Accounts without their own access row use `defaultAccess`.
  */
-export function buildAccounts(indexRows = [], cugRows = []) {
+export function buildAccounts(indexRows = [], cugRows = [], defaultAccess = true) {
   const domains = cugDomains(cugRows);
+  const access = cugAccess(cugRows);
   const byRoot = new Map();
   indexRows.forEach((row) => {
     const root = accountRoot(row?.path);
@@ -81,6 +92,7 @@ export function buildAccounts(indexRows = [], cugRows = []) {
       Description: '',
       Modified: 0,
       Domains: domains.get(root) || [],
+      Access: access.has(root) ? access.get(root) : defaultAccess,
     };
     entry.Modified = Math.max(entry.Modified, Number(row.lastModified) || 0);
     entry.Company = accountLabel(row, root);

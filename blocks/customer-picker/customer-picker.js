@@ -2,9 +2,10 @@
  * Account catalog for the staff dashboard (`/adobe/dashboard`).
  *
  * Lists every account page under `/accounts/` from the `/accounts/query-index.json`
- * query index (see helix-query.yaml), enriched with the email domains from
- * `/closed-user-groups.json`. Searchable, paginated table with a details dialog
- * to open, edit or share an account (one-click magic link).
+ * query index (see helix-query.yaml), enriched with who can open each account
+ * (email domains and/or emails) from the worker's `/auth/accounts`. Searchable,
+ * paginated table with a details dialog to open or edit an account and manage
+ * who has access to it (`/auth/access`, `/auth/share`).
  *
  * Authored content model: a link to the index JSON. Any other `.json` link (e.g.
  * the legacy `/data/company-list.json`) falls back to `/accounts/query-index.json`.
@@ -16,7 +17,7 @@ import { buildShareForm, folderToDeepLink } from './share-form.js';
 import { accountPath, buildAccounts, filterAccounts, paginate, readState } from './account-catalog.js';
 
 const INDEX_PATH = '/accounts/query-index.json';
-const CUG_PATH = '/closed-user-groups.json';
+const ACCOUNTS_ACCESS_PATH = '/auth/accounts';
 const DA_EDIT = 'https://da.live/edit#/aemsites/adobe-b2b-portal';
 const RECENT_KEY = 'cp-recent-accounts';
 const RECENT_MAX = 8;
@@ -86,8 +87,8 @@ function buildSearch() {
   const wrapper = node('label', 'cp-field cp-company-field');
   const input = node('input', 'cp-search-input');
   input.type = 'search';
-  input.placeholder = 'Search account name or email domain';
-  wrapper.append(node('span', '', 'Account or email domain'), input);
+  input.placeholder = 'Search account name, domain or email';
+  wrapper.append(node('span', '', 'Account, domain or email'), input);
   return { wrapper, input };
 }
 
@@ -103,7 +104,7 @@ function buildDialog(id) {
   return { dialog, close, content };
 }
 
-function renderDialog(content, account, { id, share }) {
+function renderDialog(content, account, { id, share, onChange }) {
   const heading = node('h2', 'cp-dialog-title', account.Company);
   heading.id = `${id}-details-title`;
   const body = node('div', 'cp-details-body');
@@ -118,24 +119,18 @@ function renderDialog(content, account, { id, share }) {
   selection.append(metadata);
   if (account.Description) selection.append(node('p', 'cp-format-help', account.Description));
 
-  const domains = node('section', 'cp-dialog-section');
-  domains.append(node('h3', '', 'Email domains'));
-  if (account.Domains.length) {
-    const list = node('ul', 'cp-dialog-list');
-    account.Domains.forEach((domain) => list.append(node('li', '', domain)));
-    domains.append(list);
-  } else {
-    domains.append(node('p', 'cp-format-help', 'No closed user group configured. Only Adobe staff can open this account.'));
-  }
-  selection.append(domains);
-
   const actions = node('div', 'cp-dialog-actions');
   actions.append(
     pageLink('Open account', account.Folder, 'cp-dialog-cta'),
     pageLink('Edit in DA', `${DA_EDIT}${accountPath(account.Folder)}index`, 'cp-dialog-cta cp-dialog-cta-secondary'),
   );
   const sharing = node('section', 'cp-share');
-  sharing.append(node('h3', '', 'Share this account'), buildShareForm(folderToDeepLink(account.Folder)));
+  sharing.append(node('h3', '', 'People with access'));
+  if (account.Access) {
+    sharing.append(buildShareForm(folderToDeepLink(account.Folder), { onChange }));
+  } else {
+    sharing.append(node('p', 'cp-format-help', 'You do not have access to this account. Ask a colleague who has access, or a portal admin, to add you.'));
+  }
   content.replaceChildren(heading, body, actions, sharing);
   if (share) sharing.querySelector('input')?.focus();
 }
@@ -145,7 +140,7 @@ function renderTable(rows, openDialog, recordOpen) {
   const caption = node('caption', 'cp-visually-hidden', 'Accounts');
   const head = node('thead');
   const headerRow = node('tr');
-  ['Account', 'Email domains', 'Updated', 'Actions'].forEach((title) => {
+  ['Account', 'People with access', 'Updated', 'Actions'].forEach((title) => {
     const th = node('th', '', title);
     th.scope = 'col';
     headerRow.append(th);
@@ -163,8 +158,10 @@ function renderTable(rows, openDialog, recordOpen) {
     name.dataset.reportAction = 'company';
     wrap.append(avatar, name);
     companyCell.append(wrap);
-    const domains = node('td', 'cp-website', account.Domains.join(', ') || 'Adobe only');
-    domains.dataset.label = 'Email domains';
+    let who = account.Domains.join(', ') || 'Portal default';
+    if (!account.Access) who = 'No access';
+    const domains = node('td', 'cp-website', who);
+    domains.dataset.label = 'People with access';
     const date = node('td', 'cp-published');
     date.dataset.label = 'Updated';
     date.append(updatedDate(account.Modified));
@@ -172,9 +169,12 @@ function renderTable(rows, openDialog, recordOpen) {
     const open = pageLink('Open', account.Folder, 'cp-open');
     open.dataset.reportAction = 'open';
     open.addEventListener('click', () => recordOpen(account));
-    const share = button('Share', 'cp-share-action', () => openDialog(share, account, true));
-    share.dataset.reportAction = 'share';
-    actions.append(open, share);
+    actions.append(open);
+    if (account.Access) {
+      const share = button('Share', 'cp-share-action', () => openDialog(share, account, true));
+      share.dataset.reportAction = 'share';
+      actions.append(share);
+    }
     row.append(companyCell, domains, date, actions);
     row.addEventListener('click', (event) => {
       if (event.button !== 0 || event.target.closest('a, button')) return;
@@ -254,6 +254,17 @@ export async function loadSheet(sourceUrl) {
   }
 }
 
+/** Who can open which account, from the worker (the sheet itself is admin-only). */
+async function loadAccess(url) {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return {};
+    return await response.json();
+  } catch {
+    return {};
+  }
+}
+
 let pickerCount = 0;
 
 export default async function init(el) {
@@ -261,7 +272,7 @@ export default async function init(el) {
   const indexUrl = authored && /query-index\.json$/.test(new URL(authored.href).pathname)
     ? new URL(authored.href, window.location.origin).href
     : new URL(INDEX_PATH, window.location.origin).href;
-  const cugUrl = new URL(CUG_PATH, window.location.origin).href;
+  const accessUrl = new URL(ACCOUNTS_ACCESS_PATH, window.location.origin).href;
   pickerCount += 1;
   const id = `cp-${pickerCount}`;
 
@@ -271,6 +282,7 @@ export default async function init(el) {
   let debounce;
   let opener;
   let openedAccount;
+  let accessChanged = false;
 
   const filters = node('div', 'cp-filters');
   const { wrapper: searchWrapper, input: search } = buildSearch();
@@ -298,7 +310,16 @@ export default async function init(el) {
   function showDialog(control, account, share = false) {
     opener = control;
     openedAccount = account;
-    renderDialog(content, account, { id, share });
+    renderDialog(content, account, {
+      id,
+      share,
+      onChange: (entries) => {
+        if (entries.join() === account.Domains.join()) return;
+
+        account.Domains = entries;
+        accessChanged = true;
+      },
+    });
     pushRecent(account);
     dialog.showModal();
     if (!share) close.focus();
@@ -307,7 +328,11 @@ export default async function init(el) {
   function closeDialog() {
     if (!dialog.open) return;
     dialog.close();
-    refreshRecents();
+    if (accessChanged) {
+      accessChanged = false;
+      // eslint-disable-next-line no-use-before-define
+      render();
+    } else refreshRecents();
     const row = [...results.querySelectorAll('tbody tr')]
       .find((entry) => entry.dataset.reportPath === openedAccount?.Folder);
     const target = [opener, row?.querySelector('.cp-company'), search]
@@ -375,7 +400,7 @@ export default async function init(el) {
       const empty = node('div', 'cp-empty');
       empty.append(node('h3', '', state.query ? 'No matching accounts' : 'No accounts yet'));
       empty.append(node('p', 'cp-empty-text', state.query
-        ? `No account or email domain matches "${state.query}".`
+        ? `No account, domain or email matches "${state.query}".`
         : 'Accounts appear here once their pages are previewed under /accounts/.'));
       if (state.query) {
         empty.append(button('Clear search', 'cp-empty-action', () => {
@@ -398,9 +423,10 @@ export default async function init(el) {
   load = async () => {
     source = { state: 'loading' };
     render();
-    const [index, cug] = await Promise.all([loadSheet(indexUrl), loadSheet(cugUrl)]);
+    const [index, access] = await Promise.all([loadSheet(indexUrl), loadAccess(accessUrl)]);
     source = index;
-    accounts = index.state === 'ready' ? buildAccounts(index.rows, cug.rows || []) : [];
+    accounts = index.state === 'ready'
+      ? buildAccounts(index.rows, access.data || [], access.defaultAccess !== false) : [];
     render();
   };
 

@@ -20,6 +20,18 @@ ENVIRONMENT = "prod"
 EVENT_CRED_EPOCH = "1"
 APO_CLIENT_ID = "expdev-xwalk-trial"
 APO_SCOPE = "APO.(expdev_.+),APO_SMS.(expdev_.+)"
+# Email-based CUGs: only these IMS email domains may log in at all.
+ALLOWED_LOGIN_DOMAINS = "adobe.com"
+STAFF_DOMAINS = "adobe.com"
+# Bootstrap admins (in addition to the "/admins" row of closed-user-groups.json).
+ADMIN_EMAILS = "buergi@adobe.com"
+# Sheet written by POST/DELETE /auth/share.
+DA_ORG = "aemsites"
+DA_SITE = "adobe-b2b-portal"
+# Legacy link logins (phase 2: password-protected microsites). "on" to enable.
+MAGIC_LINK = "off"
+SHARE_LINK = "off"
+STAFF_LOGIN = "off"
 
 # Secrets (set via: wrangler secret put <NAME> --env b2b)
 # OAUTH_CLIENT_SECRET = "..."  (same value already used for the summit/default envs — client aem-sites-cug is shared, with multiple registered redirect URIs)
@@ -28,6 +40,10 @@ APO_SCOPE = "APO.(expdev_.+),APO_SMS.(expdev_.+)"
 # ORIGIN_AUTHENTICATION = "..."  (site token for the protected origin — required while the b2b origin returns 401 access-not-allowed)
 # APO_CLIENT_SECRET = "..."
 # APO_AUTHORIZATION_CODE = "..."  (optional — enables authorization_code IMS grant; treat as sensitive, it's redeemable for a token)
+# DA write credential for /auth/share (one of):
+#   DA_TOKEN = "..."  (long-lived DA/IMS bearer token), or
+#   DA_CLIENT_ID / DA_CLIENT_SECRET = "..."  (IMS client-credentials technical account with write access to the site in DA; optional DA_SCOPE)
+# HLX_ADMIN_TOKEN = "..."  (optional — admin.hlx.page API key used to preview/publish the sheet; falls back to the DA token)
 
 [[env.b2b.kv_namespaces]]
 binding = "SESSIONS"

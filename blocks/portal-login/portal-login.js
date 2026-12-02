@@ -215,11 +215,16 @@ function attachStaffHandler(form) {
 
 export default function init(el) {
   const [row] = [...el.children];
+  // Email magic-link and staff credential logins are off (the worker answers
+  // 410) until phase 2 microsites. Authors re-enable them per page with the
+  // `magic` / `staff` block variants once the worker flags are on.
+  const magic = el.classList.contains('magic');
+  const staff = el.classList.contains('staff');
 
   // Event-device mode (/login?staff): show ONLY the staff form. The authored
   // customer row (Adobe ID + email) is dropped so the iPad gets a single,
   // focused sign-in rather than three stacked options.
-  if (staffRequested()) {
+  if (staff && staffRequested()) {
     el.classList.add('pl-staff-only');
     row.remove();
     const { section, form: staffForm } = createStaffForm();
@@ -228,17 +233,22 @@ export default function init(el) {
     return;
   }
 
-  // Default (customer) login: Adobe ID + email magic link, no staff form.
+  // Default login: Adobe ID only (plus the email magic link with `magic`).
   row.classList.add('pl-row');
 
   const [colAdobe, colMagic] = [...row.children];
   colAdobe.classList.add('pl-col', 'pl-col-adobe');
-  colMagic.classList.add('pl-col', 'pl-col-magic');
-
   colAdobe.querySelector('h3')?.classList.add('pl-card-title');
-  colMagic.querySelector('h3')?.classList.add('pl-card-title');
-
   decorateAdobeButton(colAdobe);
+
+  if (!magic || !colMagic) {
+    colMagic?.remove();
+    row.classList.add('pl-row-single');
+    return;
+  }
+
+  colMagic.classList.add('pl-col', 'pl-col-magic');
+  colMagic.querySelector('h3')?.classList.add('pl-card-title');
 
   const form = createMagicForm();
   colMagic.append(form);

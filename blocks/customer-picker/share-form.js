@@ -1,13 +1,14 @@
 /**
- * Share controls for the customer picker: mint a 7-day link to ONE page and
- * either email it to a recipient or copy it to the clipboard. Split out of
- * customer-picker.js so that file can stay focused on the picker itself.
+ * "People with access" controls for the customer picker. Lists who can open an
+ * account (email domains and/or individual emails from closed-user-groups.json)
+ * and lets anyone with access add another Adobe address or remove an email.
+ * Only portal admins may remove domain entries. The worker (`/auth/access`,
+ * `/auth/share`) enforces every rule; this is just the UI.
  */
 
-/** Same-origin path for a shareable deep link — strips the origin but PRESERVES
- *  the page path exactly (incl. any trailing slash), so a folder/index page
- *  (e.g. `/accounts/.../1800flowers-com/`) resolves to its index. This mirrors
- *  the "Open" CTA, which links to `company.Folder` verbatim. */
+/** Same-origin path for an account — strips the origin but PRESERVES the
+ *  trailing slash, so a folder (e.g. `/accounts/a/acme/`) resolves to its index.
+ *  This mirrors the "Open" CTA, which links to `company.Folder` verbatim. */
 export function folderToDeepLink(folder) {
   try {
     return new URL(folder).pathname;
@@ -21,85 +22,103 @@ const COPY_ICON = '<svg class="cp-share-copy-icon" viewBox="0 0 24 24" fill="non
   + '<rect x="9" y="9" width="13" height="13" rx="2"/>'
   + '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
-/** POST to /auth/sharelink for a page `path`. `mode` is 'email' (send to a
- *  recipient) or 'copy' (mint a link for the caller, no email). Returns the
- *  parsed JSON body plus the HTTP status so callers can branch on both. */
-async function requestShareLink(path, { mode, email } = {}) {
-  const body = { path, mode };
-  if (email) body.email = email;
-  const resp = await fetch('/auth/sharelink', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+const ADOBE_EMAIL = /^[^\s@]+@adobe\.com$/i;
+
+async function api(method, url, body) {
+  const init = { method, headers: {} };
+  if (body) {
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
+  const resp = await fetch(url, init);
   const data = await resp.json().catch(() => ({}));
   return { status: resp.status, ok: resp.ok, data };
 }
 
+function errorMessage(status, data, fallback) {
+  if (status === 401) return 'Your session expired — please reload and sign in again.';
+  if (status === 403) return data.error || 'You do not have access to this account.';
+  return data.error || fallback;
+}
+
+async function copyText(text, host) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // A native modal makes everything outside it inert, including text selection.
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.readOnly = true;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    host.append(ta);
+    try {
+      ta.focus();
+      ta.select();
+      return document.execCommand?.('copy') === true;
+    } catch {
+      return false;
+    } finally {
+      ta.remove();
+    }
+  }
+}
+
 /**
- * Build the "Share this page" controls for a SPECIFIC page `path`. Two
- * independent ways to share, both minting a 7-day link that opens the page
- * directly (no login):
- *   1. Send link — staff type a recipient; the worker emails them the link,
- *      scoped to just that recipient's domain. The email is required here
- *      because it's where the link actually goes.
- *   2. Copy link — mints a link on click and copies it to the clipboard, with
- *      NO email sent and no email needed: the worker grants every non-staff
- *      domain the page already allows, since there's no single recipient to
- *      scope to. The primary recovery path when a recipient's mail gateway
- *      blocks the emailed copy: paste it into Slack/Teams instead.
- * Page access is still enforced by the page's own CUG for anyone navigating
- * there without the link. Returns the wrapper element.
+ * Build the access manager for the account at `path`. `onChange(entries)` is
+ * called whenever the list is loaded or changed. Returns the wrapper element.
  */
-export function buildShareForm(path) {
+export function buildShareForm(path, { onChange } = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'cp-share-form-wrap';
 
   const hint = document.createElement('p');
   hint.className = 'cp-share-hint';
-  hint.textContent = 'A one-click link that opens this page directly — no login needed. Works for 7 days. Type an email to send it directly, or just copy the link below — no email needed.';
-  wrap.append(hint);
+  hint.textContent = 'Only the people and email domains listed here can open this account after signing in with Adobe. Add a colleague\'s @adobe.com address to give them access.';
 
-  // --- Email path (recipient typed, worker sends the email) ---
+  const list = document.createElement('ul');
+  list.className = 'cp-dialog-list cp-access-list';
+  list.setAttribute('aria-label', 'People with access');
+  list.setAttribute('aria-busy', 'true');
+
   const form = document.createElement('form');
   form.className = 'cp-share-form';
-
   const input = document.createElement('input');
   input.type = 'email';
   input.className = 'cp-share-input';
-  input.placeholder = 'name@email.com';
+  input.placeholder = 'name@adobe.com';
   input.setAttribute('inputmode', 'email');
   input.setAttribute('autocomplete', 'off');
-  input.setAttribute('aria-label', "Recipient's (customer) email — required to send the link, not to copy it");
+  input.setAttribute('aria-label', 'Adobe email to give access');
   input.required = true;
-
   const button = document.createElement('button');
   button.type = 'submit';
   button.className = 'cp-dialog-cta cp-share-send';
-  button.textContent = 'Send link';
-
+  button.textContent = 'Give access';
   form.append(input, button);
-  wrap.append(form);
 
-  // --- "or" divider ---
-  const divider = document.createElement('div');
-  divider.className = 'cp-share-or';
-  divider.append(Object.assign(document.createElement('span'), { textContent: 'or' }));
-  wrap.append(divider);
+  const notifyLabel = document.createElement('label');
+  notifyLabel.className = 'cp-share-notify';
+  const notify = document.createElement('input');
+  notify.type = 'checkbox';
+  notify.checked = true;
+  notifyLabel.append(notify, ' Email them a link to the account');
 
-  // --- Copy path (mints + copies on click, no email needed) ---
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
   copyBtn.className = 'cp-dialog-cta cp-dialog-cta-secondary cp-share-copy';
-  copyBtn.innerHTML = `${COPY_ICON}<span class="cp-share-copy-label">Copy link</span>`;
-  wrap.append(copyBtn);
+  copyBtn.innerHTML = `${COPY_ICON}<span class="cp-share-copy-label">Copy account link</span>`;
 
   const status = document.createElement('p');
   status.className = 'cp-share-status';
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
   status.hidden = true;
-  wrap.append(status);
+
+  wrap.append(hint, list, form, notifyLabel, copyBtn, status);
+
+  let admin = false;
 
   function setStatus(message, kind) {
     status.textContent = message;
@@ -107,32 +126,100 @@ export function buildShareForm(path) {
     status.hidden = false;
   }
 
+  function renderList(entries) {
+    list.replaceChildren();
+    list.setAttribute('aria-busy', 'false');
+    if (!entries.length) {
+      const empty = document.createElement('li');
+      empty.className = 'cp-access-empty';
+      empty.textContent = 'No list of its own yet — the portal default applies. Adding someone creates one.';
+      list.append(empty);
+    }
+    entries.forEach((entry) => {
+      const item = document.createElement('li');
+      item.className = 'cp-access-entry';
+      const label = document.createElement('span');
+      label.textContent = entry.includes('@') ? entry : `Anyone @${entry}`;
+      item.append(label);
+      if (entries.length > 1 && (admin || entry.includes('@'))) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'cp-access-remove';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove ${entry}`);
+        // eslint-disable-next-line no-use-before-define
+        remove.addEventListener('click', () => removeEntry(entry, remove));
+        item.append(remove);
+      }
+      list.append(item);
+    });
+    onChange?.(entries);
+  }
+
+  async function removeEntry(entry, control) {
+    control.disabled = true;
+    setStatus(`Removing ${entry}…`, 'pending');
+    try {
+      const { status: code, ok, data } = await api('DELETE', '/auth/share', { path, email: entry });
+      if (ok) {
+        renderList(data.entries || []);
+        setStatus(`Removed ${entry}. It can take a few minutes to take effect.`, 'success');
+      } else {
+        setStatus(errorMessage(code, data, 'Could not remove access. Please try again.'), 'error');
+
+        control.disabled = false;
+      }
+    } catch {
+      setStatus('Network error — please try again.', 'error');
+
+      control.disabled = false;
+    }
+  }
+
+  async function loadList() {
+    try {
+      const { status: code, ok, data } = await api('GET', `/auth/access?path=${encodeURIComponent(path)}`);
+      if (ok) {
+        admin = data.admin === true;
+        renderList(data.entries || []);
+      } else {
+        list.setAttribute('aria-busy', 'false');
+        setStatus(errorMessage(code, data, 'Could not load who has access.'), 'error');
+        form.hidden = true;
+        notifyLabel.hidden = true;
+      }
+    } catch {
+      list.setAttribute('aria-busy', 'false');
+      setStatus('Network error — could not load who has access.', 'error');
+    }
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = input.value.trim().toLowerCase();
     if (!email) return;
-
+    if (!ADOBE_EMAIL.test(email)) {
+      setStatus('Only @adobe.com addresses can be added.', 'error');
+      return;
+    }
     button.disabled = true;
     input.disabled = true;
-    setStatus('Sending…', 'pending');
-
+    setStatus('Giving access…', 'pending');
     try {
-      const { status: code, ok, data } = await requestShareLink(path, { mode: 'email', email });
-      if (ok && data.result === 'sent') {
-        setStatus(`Sent a 7-day link to ${email} ✓`, 'success');
+      const { status: code, ok, data } = await api('POST', '/auth/share', { path, email, notify: notify.checked });
+      if (ok) {
+        renderList(data.entries || []);
         input.value = '';
-      } else if (code === 401) {
-        setStatus('Your session expired — please reload and sign in again.', 'error');
-        input.disabled = false;
+        if (data.result === 'exists') setStatus(`${email} already has access.`, 'success');
+        else setStatus(`${email} can now open this account${data.notified ? ' — we emailed them a link' : ''} ✓`, 'success');
       } else {
-        setStatus(data.error || 'Could not send the link. Please try again.', 'error');
-        input.disabled = false;
+        setStatus(errorMessage(code, data, 'Could not give access. Please try again.'), 'error');
       }
     } catch {
       setStatus('Network error — please try again.', 'error');
-      input.disabled = false;
     } finally {
       button.disabled = false;
+      input.disabled = false;
     }
   });
 
@@ -140,78 +227,29 @@ export function buildShareForm(path) {
   let copyResetTimer;
   copyBtn.addEventListener('click', async () => {
     clearTimeout(copyResetTimer);
-    copyLabel.textContent = 'Copy link';
-
-    copyBtn.disabled = true;
-    setStatus('Generating link…', 'pending');
-
-    try {
-      const { status: code, ok, data } = await requestShareLink(path, { mode: 'copy' });
-      if (ok && data.result === 'link' && data.link) {
-        let copied = false;
-        try {
-          await navigator.clipboard.writeText(data.link);
-          copied = true;
-        } catch {
-          // A native modal makes everything outside it inert, including text selection.
-          const ta = document.createElement('textarea');
-          ta.value = data.link;
-          ta.readOnly = true;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          wrap.append(ta);
-          try {
-            ta.focus();
-            ta.select();
-            copied = document.execCommand?.('copy') === true;
-          } catch {
-            copied = false;
-          } finally {
-            ta.remove();
-          }
-        }
-        if (copied) {
-          copyLabel.textContent = 'Copied ✓';
-          setStatus('Link copied — paste it into Slack, Teams, or anywhere.', 'success');
-          copyResetTimer = setTimeout(() => { copyLabel.textContent = 'Copy link'; }, 2500);
-        } else {
-          setStatus('Your browser could not copy the link. Please try again.', 'error');
-        }
-      } else if (code === 401) {
-        setStatus('Your session expired — please reload and sign in again.', 'error');
-      } else {
-        setStatus(data.error || 'Could not generate the link. Please try again.', 'error');
-      }
-    } catch {
-      setStatus('Network error — please try again.', 'error');
-    } finally {
-      copyBtn.disabled = false;
-      if (document.activeElement === document.body) copyBtn.focus();
+    const link = new URL(path, window.location.origin).href;
+    if (await copyText(link, wrap)) {
+      copyLabel.textContent = 'Copied ✓';
+      setStatus('Link copied. Only people with access can open it.', 'success');
+      copyResetTimer = setTimeout(() => { copyLabel.textContent = 'Copy account link'; }, 2500);
+    } else {
+      setStatus('Your browser could not copy the link.', 'error');
     }
   });
 
+  loadList();
   return wrap;
 }
 
 /**
- * Single "Share this page" section bound to one page `path`. Used by
- * accounts/portal modes (one page per card). Report modes share per format
- * instead (see the format rows in renderDialog).
+ * Single "People with access" section bound to one account `company`.
  */
 export function buildShareSection(company) {
   if (!company.Folder) return null;
-
-  // Preserve the trailing slash so the link lands on the folder's index page,
-  // matching the "Open" CTA (which uses company.Folder verbatim).
-  const path = folderToDeepLink(company.Folder);
-
   const section = document.createElement('div');
   section.className = 'cp-dialog-section cp-share';
-
   const heading = document.createElement('h4');
-  heading.textContent = 'Share this page';
-  section.append(heading);
-
-  section.append(buildShareForm(path));
+  heading.textContent = 'People with access';
+  section.append(heading, buildShareForm(folderToDeepLink(company.Folder)));
   return section;
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import worker from '../src/index.js';
+import { createSession as mintSession } from '../src/session.js';
 import { createMockEnv, fakeJwt, signedJwt } from './helpers.js';
 import { resetCugSheetCache } from '../src/cugsheet.js';
 import { sendMagicLinkConfirm } from '../src/notification.js';
@@ -136,6 +137,25 @@ describe('index (request routing)', () => {
       expect(resp.headers.get('Set-Cookie')).toContain('auth_token=');
       // Staff-domain login (alice@adobe.com) gets the 4-day event TTL.
       expect(resp.headers.get('Set-Cookie')).toContain('Max-Age=345600');
+    });
+
+    it('refuses a non-Adobe identity without creating a session', async () => {
+      const state = 'cb-state-x';
+      await env.SESSIONS.put(`pkce:${state}`, JSON.stringify({
+        verifier: 'v', originalUrl: 'https://mysite.com/members',
+      }));
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(
+        new Response(JSON.stringify({ id_token: fakeJwt({ email: 'tim@apple.com' }) }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ));
+
+      const resp = await worker.fetch(new Request(`https://mysite.com/auth/callback?code=abc&state=${state}`), env);
+
+      expect(resp.status).toBe(302);
+      expect(resp.headers.get('Location')).toBe('https://mysite.com/403');
+      expect(resp.headers.get('Set-Cookie')).toBeNull();
     });
 
     it('tags the session method as oauth', async () => {
@@ -381,7 +401,55 @@ describe('index (request routing)', () => {
     });
   });
 
+  describe('closed-user-groups sheet', () => {
+    const sheetRequest = (token) => new Request('https://mysite.com/closed-user-groups.json', {
+      headers: token ? { Cookie: `auth_token=${token}` } : {},
+    });
+
+    it('is hidden from anonymous and non-admin visitors', async () => {
+      vi.stubGlobal('fetch', mockOriginFetch('{}'));
+      const token = await mintSession(env, { email: 'jane@adobe.com', groups: ['adobe.com'] });
+
+      expect((await worker.fetch(sheetRequest(), env)).status).toBe(404);
+      expect((await worker.fetch(sheetRequest(token), env)).status).toBe(404);
+    });
+
+    it('is served to admins', async () => {
+      vi.stubGlobal('fetch', mockOriginFetch('{"data":[]}', {}, 200, [{ url: '/admins', 'cug-groups': 'boss@adobe.com' }]));
+      const token = await mintSession(env, { email: 'boss@adobe.com', groups: ['adobe.com'] });
+
+      const resp = await worker.fetch(sheetRequest(token), env);
+
+      expect(resp.status).toBe(200);
+    });
+  });
+
+  describe('legacy link logins are off by default', () => {
+    it.each(['/auth/magiclink', '/auth/sharelink', '/auth/staff-login'])('%s answers 410 Gone', async (path) => {
+      vi.stubGlobal('fetch', vi.fn());
+      const resp = await worker.fetch(new Request(`https://mysite.com${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      }), env);
+      expect(resp.status).toBe(410);
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('ignores ?token= and serves the page through the normal CUG check', async () => {
+      const now = Math.floor(Date.now() / 1000);
+      const token = await signedJwt({ purpose: 'magiclink', email: 'alice@adobe.com', iat: now }, env.JWT_SECRET);
+      vi.stubGlobal('fetch', mockOriginFetch('<html>ok</html>', { 'x-aem-cug-required': 'true' }));
+      const resp = await worker.fetch(new Request(`https://mysite.com/customers/test/?token=${token}`), env);
+      expect(resp.status).toBe(302);
+      expect(resp.headers.get('Location')).toContain('/login');
+      expect(resp.headers.get('Set-Cookie')).toBeNull();
+    });
+  });
+
   describe('POST /auth/magiclink', () => {
+    beforeEach(() => { env.MAGIC_LINK = 'on'; });
+
     it('routes to the magic link handler and returns { result: "sent" } for a known domain', async () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(
         new Response(
@@ -418,6 +486,8 @@ describe('index (request routing)', () => {
   });
 
   describe('magic link (?token=)', () => {
+    beforeEach(() => { env.MAGIC_LINK = 'on'; env.SHARE_LINK = 'on'; });
+
     it('creates a session and redirects to the clean URL when token is valid', async () => {
       const now = Math.floor(Date.now() / 1000);
       const token = await signedJwt({ purpose: 'magiclink', email: 'alice@adobe.com', iat: now }, env.JWT_SECRET);
@@ -653,6 +723,7 @@ describe('index (request routing)', () => {
       const staffEnv = createMockEnv({
         EVENT_STAFF_CREDENTIALS: `cannes:${await sha256hex('pw')}`,
         EVENT_CRED_EPOCH: '1',
+        STAFF_LOGIN: 'on',
       });
       const req = new Request('https://mysite.com/auth/staff-login', {
         method: 'POST',
@@ -681,6 +752,7 @@ describe('index (request routing)', () => {
       const staffEnv = createMockEnv({
         EVENT_STAFF_CREDENTIALS: `cannes:${await sha256hex('pw')}`,
         EVENT_CRED_EPOCH: '1',
+        STAFF_LOGIN: 'on',
       });
       const req = new Request('https://mysite.com/auth/staff-login', {
         method: 'POST',

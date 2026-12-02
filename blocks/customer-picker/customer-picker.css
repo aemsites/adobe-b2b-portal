@@ -514,21 +514,48 @@
   font-size: 13px;
 }
 
-.customer-picker .cp-share-or {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 12px 0;
-  color: var(--color-text-muted);
-  font-size: 11px;
+.customer-picker .cp-access-list {
+  margin-bottom: 14px;
 }
 
-.customer-picker .cp-share-or::before,
-.customer-picker .cp-share-or::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--color-border);
+.customer-picker .cp-access-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.customer-picker .cp-access-entry span {
+  overflow-wrap: anywhere;
+}
+
+.customer-picker .cp-access-remove {
+  flex: none;
+  border: 0;
+  padding: 4px 6px;
+  background: none;
+  color: var(--cp-accent);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.customer-picker .cp-access-remove:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.customer-picker .cp-access-empty {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.customer-picker .cp-share-notify {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 12px;
+  color: var(--color-text-muted);
+  font-size: 12px;
 }
 
 .customer-picker .cp-share-copy {

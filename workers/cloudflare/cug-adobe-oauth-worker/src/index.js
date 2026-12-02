@@ -8,7 +8,13 @@
  *   /auth/logout       — Destroys session and logs out of Adobe IMS
  *   /auth/portal       — Redirects authenticated user based on group mapping
  *   /auth/me           — Returns current user info as JSON (email, name, firstName, groups)
- *   /auth/magiclink    — POST email, check CUG mapping, send signed magic link
+ *   /auth/accounts     — GET account rows (entries where the caller has access)
+ *   /auth/access       — GET who can open the account at ?path=
+ *   /auth/share        — POST/DELETE an email on an account's CUG row
+ *   /auth/magiclink    — POST email, send signed magic link (MAGIC_LINK=on only)
+ *   /auth/sharelink    — legacy 7-day share links (SHARE_LINK=on only)
+ *   /auth/staff-login  — legacy event iPad login (STAFF_LOGIN=on only)
+ *   /closed-user-groups.json — admins only (lists personal emails)
  *   RUM / media        — Passed through to origin without auth
  *   Everything else    — Proxied to origin, then CUG headers are checked
  */
@@ -23,6 +29,16 @@ import { handlePortalRedirect, safeRedirectPath } from './portal.js';
 import { handleMagicLinkRequest } from './magiclink.js';
 import { handleShareLinkRequest } from './sharelink.js';
 import { handleStaffLoginRequest } from './stafflogin.js';
+import { handleShareApi } from './share.js';
+import { isAdmin } from './access.js';
+
+// Link-borne logins are off unless explicitly enabled: the portal is Adobe IMS
+// only. Magic links come back in phase 2 for password-protected microsites.
+const enabled = (value) => String(value || '').toLowerCase() === 'on';
+const gone = () => new Response(JSON.stringify({ error: 'This sign-in method is no longer available. Sign in with Adobe.' }), {
+  status: 410,
+  headers: { 'Content-Type': 'application/json' },
+});
 
 const getExtension = (path) => {
   const basename = path.split('/').pop();
@@ -132,12 +148,14 @@ const handleRequest = async (request, env) => {
 
   // Magic link request: POST email, check CUG domain, send signed link
   if (url.pathname === '/auth/magiclink') {
+    if (!enabled(env.MAGIC_LINK)) return gone();
     return handleMagicLinkRequest(request, env);
   }
 
   // Share link request: authenticated staff POST {email, path} to send a
   // longer-lived deep link for a specific page to a customer.
   if (url.pathname === '/auth/sharelink') {
+    if (!enabled(env.SHARE_LINK)) return gone();
     // The Experience Workspace plugin calls this cross-origin (an *.aem.live tool
     // page → b2b.aem.now), so answer the CORS preflight and echo CORS headers.
     // Bearer auth is used (not the cookie), so no Allow-Credentials is needed.
@@ -159,7 +177,13 @@ const handleRequest = async (request, env) => {
 
   // Generic staff credential login for on-site event iPads (no Okta).
   if (url.pathname === '/auth/staff-login') {
+    if (!enabled(env.STAFF_LOGIN)) return gone();
     return handleStaffLoginRequest(request, env);
+  }
+
+  // Account sharing: list accounts, see who has access, add/remove people.
+  if (['/auth/accounts', '/auth/access', '/auth/share'].includes(url.pathname)) {
+    return handleShareApi(request, env);
   }
 
   // OAuth callback: exchange authorization code for tokens, create session
@@ -235,14 +259,15 @@ const handleRequest = async (request, env) => {
   }
 
   // Magic link: ?token= creates or replaces the session without an IMS round-trip
-  const magicToken = url.searchParams.get('token');
+  const magicToken = (enabled(env.MAGIC_LINK) || enabled(env.SHARE_LINK))
+    && url.searchParams.get('token');
   if (magicToken) {
     // eslint-disable-next-line no-console
     console.log(`[magiclink] token present on ${url.pathname}`);
     // Accept both the 2-day self-service magic link and the 7-day staff share
     // link — either one mints a fresh 1-hour session for the deep link.
-    const claims = (await verifyMagicLink(magicToken, env))
-      || (await verifyShareLink(magicToken, env));
+    const claims = (enabled(env.MAGIC_LINK) && await verifyMagicLink(magicToken, env))
+      || (enabled(env.SHARE_LINK) && await verifyShareLink(magicToken, env));
     if (!claims) {
       // eslint-disable-next-line no-console
       console.warn(`[magiclink] token verification failed for path=${url.pathname}`);
@@ -293,6 +318,12 @@ const handleRequest = async (request, env) => {
 
   // All other requests: fetch from origin, then enforce CUG access control
   const session = await getSession(request, env);
+
+  // The access sheet lists personal emails: only admins may read it directly.
+  // Everyone else uses /auth/accounts and /auth/access.
+  if (url.pathname === '/closed-user-groups.json' && !(session && await isAdmin(session.email, env))) {
+    return new Response('Not Found', { status: 404 });
+  }
   const originResponse = await proxyToOrigin(request, env, url);
 
   return checkCugAccess(originResponse, session, request, env);
