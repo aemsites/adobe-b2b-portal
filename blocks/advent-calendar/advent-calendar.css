@@ -752,15 +752,325 @@ main > .section:has(.advent-calendar) {
   }
 }
 
+/* Holiday characters: a friend behind open doors without an image */
+.advent-calendar .ac-friend {
+  position: absolute;
+  inset: 12% 0 0;
+  display: grid;
+  place-items: end center;
+
+  svg {
+    width: auto;
+    height: 100%;
+    filter: drop-shadow(0 6px 10px rgb(0 0 0 / 45%));
+  }
+}
+
+.advent-calendar .ac-door:not(.is-open) .ac-friend {
+  visibility: hidden;
+}
+
+.advent-calendar svg .ac-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ac-blink 3.6s infinite;
+}
+
+.advent-calendar svg .ac-nose-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ac-nose 1.4s ease-in-out infinite;
+}
+
+/* Peekers */
+.advent-calendar .ac-peeker {
+  position: absolute;
+  pointer-events: none;
+}
+
+.advent-calendar .ac-peeker-char {
+  display: block;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 4px 6px rgb(0 0 0 / 40%));
+  }
+}
+
+/* …over the top edge of the door */
+.advent-calendar .is-peeking-top {
+  z-index: 2;
+}
+
+.advent-calendar .ac-peek-top {
+  bottom: calc(100% - 3px);
+  left: 18%;
+  width: 48px;
+  height: 58px;
+  clip-path: inset(-80px -120px 0);
+
+  .ac-peeker-char {
+    transform-origin: 50% 100%;
+    animation: ac-peek-up 3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+}
+
+.advent-calendar .ac-bubble {
+  position: absolute;
+  bottom: 70%;
+  left: 82%;
+  padding: 4px 9px;
+  border-radius: 12px 12px 12px 2px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #a3000f;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 35%);
+  animation: ac-bubble 3s ease both;
+}
+
+/* …out of a door left ajar */
+.advent-calendar .is-ajar .ac-leaf {
+  transform: rotateY(-46deg);
+  transition-duration: 0.5s;
+}
+
+.advent-calendar .ac-peek-side {
+  right: 0;
+  bottom: -4%;
+  width: 52%;
+  max-width: 76px;
+
+  .ac-peeker-char {
+    transform-origin: 100% 100%;
+    animation: ac-peek-side 3s ease-in-out both;
+  }
+}
+
+/* Rudolph flyover */
+.advent-calendar .ac-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+.advent-calendar .ac-flyer {
+  position: absolute;
+  top: var(--y, 20%);
+  left: 0;
+  width: clamp(180px, 28vw, 320px);
+  transform: translateX(-120%);
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 8px 12px rgb(0 0 0 / 40%));
+  }
+
+  &.is-flying {
+    animation: ac-fly 10s linear forwards;
+  }
+}
+
+.advent-calendar .is-flying .ac-flyer-bob {
+  animation: ac-bob 1.6s ease-in-out infinite alternate;
+}
+
+.advent-calendar .ac-flyer svg :is(.ac-legs-front, .ac-legs-back) {
+  transform-box: fill-box;
+  transform-origin: 0 0;
+}
+
+.advent-calendar .is-flying svg .ac-legs-front {
+  animation: ac-gallop 0.35s ease-in-out infinite alternate;
+}
+
+.advent-calendar .is-flying svg .ac-legs-back {
+  animation: ac-gallop 0.35s ease-in-out -0.175s infinite alternate;
+}
+
+.advent-calendar .ac-trail {
+  position: absolute;
+  top: 42%;
+  right: 86%;
+  width: 70%;
+  height: 16px;
+
+  span {
+    position: absolute;
+    top: calc(50% + sin(var(--t) * 1.1rad) * 8px);
+    left: calc(var(--t) * 14%);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff6d6;
+    box-shadow: 0 0 8px 3px rgb(255 211 110 / 80%);
+    opacity: calc(0.25 + var(--t) * 0.11);
+    animation: ac-twinkle 0.8s ease-in-out infinite alternate;
+    animation-delay: calc(var(--t) * -0.12s);
+  }
+}
+
+@media (width >= 600px) {
+  .advent-calendar .ac-peek-top {
+    width: 56px;
+    height: 66px;
+  }
+}
+
+@keyframes ac-blink {
+  0%,
+  44%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  47% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes ac-nose {
+  50% {
+    opacity: 0.75;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes ac-peek-up {
+  0% {
+    transform: translateY(100%);
+  }
+
+  18% {
+    transform: translateY(34%) rotate(0);
+  }
+
+  34% {
+    transform: translateY(30%) rotate(-9deg);
+  }
+
+  50% {
+    transform: translateY(30%) rotate(7deg);
+  }
+
+  66% {
+    transform: translateY(32%) rotate(-3deg);
+  }
+
+  84% {
+    transform: translateY(34%) rotate(0);
+  }
+
+  100% {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes ac-peek-side {
+  0%,
+  8% {
+    transform: translateX(110%) rotate(0);
+  }
+
+  28%,
+  70% {
+    transform: translateX(32%) rotate(-14deg);
+  }
+
+  48% {
+    transform: translateX(28%) rotate(-20deg);
+  }
+
+  92%,
+  100% {
+    transform: translateX(110%) rotate(0);
+  }
+}
+
+@keyframes ac-bubble {
+  0%,
+  24% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+
+  32%,
+  76% {
+    opacity: 1;
+    transform: none;
+  }
+
+  86%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.9);
+  }
+}
+
+@keyframes ac-fly {
+  0% {
+    transform: translateX(-120%) translateY(30px);
+  }
+
+  50% {
+    transform: translateX(calc(50cqw - 50%)) translateY(-20px);
+  }
+
+  100% {
+    transform: translateX(calc(100cqw + 60%)) translateY(30px);
+  }
+}
+
+@keyframes ac-bob {
+  from {
+    transform: translateY(-8px) rotate(-3deg);
+  }
+
+  to {
+    transform: translateY(8px) rotate(2deg);
+  }
+}
+
+@keyframes ac-gallop {
+  from {
+    transform: rotate(-14deg);
+  }
+
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes ac-twinkle {
+  to {
+    transform: scale(0.4);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .advent-calendar .ac-snow,
-  .advent-calendar .ac-burst {
+  .advent-calendar .ac-burst,
+  .advent-calendar .ac-sky,
+  .advent-calendar .ac-peeker {
     display: none;
   }
 
   .advent-calendar .ac-door,
   .advent-calendar .ac-leaf,
   .advent-calendar .is-today:not(.is-open) .ac-leaf,
+  .advent-calendar svg .ac-eyes,
+  .advent-calendar svg .ac-nose-glow,
   .ac-dialog[open] {
     animation: none;
     transition: none;
