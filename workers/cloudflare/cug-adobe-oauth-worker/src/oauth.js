@@ -7,8 +7,11 @@
  * User identity is extracted from the ID token JWT. The user's email domain
  * becomes their group for CUG access control (e.g., user@adobe.com → "adobe.com").
  * The IMS ID token carries no name claims, so the display/first name comes from the
- * IMS userinfo endpoint (best effort).
+ * IMS userinfo endpoint (best effort). Only emails at ALLOWED_LOGIN_DOMAINS
+ * (default adobe.com) get a session; everyone else is sent to /403.
  */
+
+import { isAllowedLoginEmail } from './cug-group.js';
 
 /** IMS userinfo URL: OAUTH_USERINFO_URL, else derived from an IMS /ims/token/v3 URL. */
 function userinfoUrl(env) {
@@ -141,6 +144,13 @@ export async function handleCallback(request, env) {
   }
   const email = rawEmail.toLowerCase();
   const domain = email.split('@')[1] || '';
+  // The portal is Adobe-only: other IMS identities (personal Adobe IDs,
+  // partner orgs) never get a session.
+  if (!isAllowedLoginEmail(email, env)) {
+    // eslint-disable-next-line no-console
+    console.warn(`[oauth] login refused for domain=${domain || '(none)'}`);
+    return Response.redirect(new URL('/403', request.url).href, 302);
+  }
   const profile = await fetchProfile(env, tokens.access_token);
   const firstName = claims.given_name || profile.firstName;
 

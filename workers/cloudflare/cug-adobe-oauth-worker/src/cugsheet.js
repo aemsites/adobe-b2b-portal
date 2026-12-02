@@ -26,14 +26,20 @@
  *   - the most specific (longest) matching row wins
  */
 
+import { parseCugEntries } from './cug-group.js';
+
 const SHEET_PATH = '/closed-user-groups.json';
+// The row whose `cug-groups` lists the portal admins (emails and/or domains).
+// Admins can open and manage every account. It lives outside SHEET_SCOPE, so it
+// never gates a page itself.
+export const ADMINS_ROW = '/admins';
 // Paths the sheet is allowed to decide for. Only the account namespace, which
 // DIH creates and maintains, is automated: a wrong or malicious row there can
 // at worst expose one customer's own report folder. Everything else the sheet
 // covers is an internal surface (`/adobe**` the staff dashboard, `/data/**`,
 // `/customers/**`, `/insights**`) and stays on the manually-applied Config
 // Service header, so opening one still takes a deliberate human step.
-const SHEET_SCOPE = '/accounts/';
+export const SHEET_SCOPE = '/accounts/';
 // How long a successfully-fetched sheet is reused inside one isolate. Short
 // enough that a newly published account goes live within minutes, long enough
 // that the sheet is fetched once per isolate rather than per request. It is
@@ -77,15 +83,13 @@ export function parseCugSheetRows(rows) {
   const entries = [];
   for (const row of rows) {
     const url = typeof row?.url === 'string' ? row.url.trim() : '';
-    const groups = String(row?.['cug-groups'] || '')
-      .split(',')
-      .map((g) => g.trim().toLowerCase())
-      .filter(Boolean);
+    const groups = parseCugEntries(row?.['cug-groups']);
     // Keep only rows the DA tool would also turn into a header: a real path,
     // and at least one group. A row naming no groups emits no
     // `x-aem-cug-groups`, so it must not shadow a broader row that does.
     if (url.startsWith('/') && groups.length) {
       entries.push({
+        url,
         prefix: url.replace(/\*+$/, ''),
         glob: url.endsWith('*'),
         groups,
@@ -96,14 +100,18 @@ export function parseCugSheetRows(rows) {
   return entries;
 }
 
-/** Most-specific matching row's groups for `path`, or null when none match. */
-export function matchSheetGroups(entries, path) {
+/** Most-specific matching row for `path`, or null when none match. */
+export function matchSheetEntry(entries, path) {
   if (!entries || !path) return null;
   const clean = path.split('?')[0];
-  const match = entries.find(
+  return entries.find(
     (e) => (e.glob ? clean.startsWith(e.prefix) : clean === e.prefix),
-  );
-  return match ? match.groups : null;
+  ) || null;
+}
+
+/** Most-specific matching row's groups for `path`, or null when none match. */
+export function matchSheetGroups(entries, path) {
+  return matchSheetEntry(entries, path)?.groups || null;
 }
 
 /** Fetch the sheet from the origin, following pagination if it ever appears. */
@@ -164,6 +172,41 @@ async function loadEntries(env) {
   })();
 
   return inFlight;
+}
+
+/**
+ * Replace the cached sheet with rows just written by this isolate (see
+ * share.js), so a share or removal is visible here immediately instead of
+ * after the TTL. Other isolates still pick it up on their next refresh.
+ */
+export function setCugSheetRows(rows, env) {
+  cache = {
+    origin: env.ORIGIN_HOSTNAME,
+    entries: parseCugSheetRows(rows),
+    expires: Date.now() + TTL_MS,
+  };
+}
+
+/** Every parsed sheet row (most specific first), or null when unavailable. */
+export async function cugSheetEntries(env) {
+  try {
+    return await loadEntries(env);
+  } catch (err) {
+    logError(`sheet entries failed: ${err.message}`);
+    return null;
+  }
+}
+
+/** The most specific sheet row covering `path` inside the account scope. */
+export async function cugSheetRow(path, env) {
+  if (!path || !path.startsWith(SHEET_SCOPE)) return null;
+  return matchSheetEntry(await cugSheetEntries(env), path);
+}
+
+/** Entries of the `/admins` row (emails and/or domains), [] when absent. */
+export async function cugSheetAdmins(env) {
+  const entries = await cugSheetEntries(env);
+  return matchSheetGroups(entries, ADMINS_ROW) || [];
 }
 
 /**

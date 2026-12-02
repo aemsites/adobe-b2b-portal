@@ -30,6 +30,11 @@
     grid-template-columns: 1fr 1fr;
     gap: var(--spacing-xl);
   }
+
+  .portal-login .pl-row.pl-row-single {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+  }
 }
 
 /* Card chrome */

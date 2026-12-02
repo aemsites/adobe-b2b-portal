@@ -106,7 +106,30 @@ echo "..." | npx wrangler secret put OAUTH_CLIENT_SECRET --env b2b
 # Post Office (APO) credentials for magic-link/share-link emails.
 echo "..." | npx wrangler secret put APO_CLIENT_SECRET --env b2b
 echo "..." | npx wrangler secret put APO_AUTHORIZATION_CODE --env b2b   # optional, only for the authorization_code grant
+
+# Only needed once SHARE_EDIT="on": account sharing (/auth/share) writes
+# closed-user-groups.json in DA and publishes it. Either a DA bearer token...
+echo "..." | npx wrangler secret put DA_TOKEN --env b2b
+# ...or an IMS technical account with write access to the site in DA:
+echo "..." | npx wrangler secret put DA_CLIENT_ID --env b2b
+echo "..." | npx wrangler secret put DA_CLIENT_SECRET --env b2b
+# Optional admin.hlx.page API key for preview/publish (falls back to the DA token).
+echo "..." | npx wrangler secret put HLX_ADMIN_TOKEN --env b2b
 ```
+
+### 2.5.1 Email-based CUGs
+
+`closed-user-groups.json` `cug-groups` cells accept email domains (`adobe.com`)
+and/or individual emails (`jane@adobe.com`), comma-separated. Only
+`ALLOWED_LOGIN_DOMAINS` (default `adobe.com`) may log in at all. Admins are
+listed in a `/admins` row (`cug-groups` = emails) plus the `ADMIN_EMAILS`
+var; they can open every account and remove domain entries. To make an
+account email-only, remove its domain entry.
+
+With `SHARE_EDIT="off"` (default) the customer picker's "People with access"
+list is read-only: give or remove access by editing the sheet in DA and
+publishing it. With `SHARE_EDIT="on"` (needs the DA secrets above) anyone with
+access can add another Adobe email there via "Give access".
 
 Store a retrievable copy of each secret in a shared password vault
  before or right after setting it — Cloudflare secrets can be
