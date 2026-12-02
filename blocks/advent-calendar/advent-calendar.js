@@ -15,7 +15,12 @@
  * Opened doors are remembered per browser (localStorage, per page path).
  * `?advent-date=2026-12-24` overrides "today" for previewing; `#day-5` opens
  * that door on load when it is unlocked.
+ *
+ * For fun: holiday characters peek out of closed doors now and then, and
+ * Rudolph pulls Santa's sleigh across the page (both off for reduced motion).
  */
+
+import { CHARACTERS, SLEIGH } from './characters.js';
 
 const LOCK_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.75 9V6.5a3.25 3.25 0 0 1 6.5 0V9"/></svg>';
 const CLOSE_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m5 5 10 10M15 5 5 15"/></svg>';
@@ -106,6 +111,67 @@ function burst(origin) {
   }
   origin.append(layer);
   setTimeout(() => layer.remove(), 1100);
+}
+
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const between = (min, max) => min + Math.random() * (max - min);
+const GREETINGS = ['Psst!', 'Ho ho ho!', 'Not yet…', 'Peekaboo!', 'Shhh!', 'Hi there!', 'Jingle!'];
+
+/** Every few seconds a character peeks over or out of a random closed door. */
+function startPeekers(grid) {
+  const peek = () => {
+    const doors = [...grid.querySelectorAll('.ac-door:not(.is-open):not(.is-peeking)')]
+      .filter((li) => {
+        const r = li.getBoundingClientRect();
+        return r.bottom > 0 && r.top < window.innerHeight;
+      });
+    if (document.hidden || !doors.length) return;
+    const li = pick(doors);
+    const side = !li.classList.contains('is-locked') && Math.random() < 0.5;
+    const el = document.createElement('div');
+    el.className = `ac-peeker ac-peek-${side ? 'side' : 'top'}`;
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<span class="ac-peeker-char">${pick(CHARACTERS)}</span>`;
+    if (!side && Math.random() < 0.6) {
+      el.insertAdjacentHTML('beforeend', `<span class="ac-bubble">${pick(GREETINGS)}</span>`);
+    }
+    (side ? li.querySelector('.ac-behind') : li).append(el);
+    li.classList.add('is-peeking', side ? 'is-ajar' : 'is-peeking-top');
+    el.addEventListener('animationend', (e) => {
+      if (!e.target.classList.contains('ac-peeker-char')) return;
+      el.remove();
+      li.classList.remove('is-peeking', 'is-ajar', 'is-peeking-top');
+    });
+  };
+  const loop = () => {
+    peek();
+    setTimeout(loop, between(2600, 5200));
+  };
+  setTimeout(loop, 1400);
+}
+
+/** Rudolph and Santa fly across the stage every 20–30 seconds. */
+function startFlyover(stage) {
+  const sky = document.createElement('div');
+  sky.className = 'ac-sky';
+  sky.setAttribute('aria-hidden', 'true');
+  const trail = Array.from({ length: 7 }, (_, i) => `<span style="--t:${i}"></span>`).join('');
+  sky.innerHTML = `<div class="ac-flyer"><div class="ac-flyer-bob"><span class="ac-trail">${trail}</span>${SLEIGH}</div></div>`;
+  stage.prepend(sky);
+  const flyer = sky.firstElementChild;
+  const fly = () => {
+    if (!document.hidden) {
+      flyer.style.setProperty('--y', `${Math.round(between(4, 55))}%`);
+      flyer.classList.remove('is-flying');
+      flyer.getBoundingClientRect();
+      flyer.classList.add('is-flying');
+    }
+    setTimeout(fly, between(20000, 30000));
+  };
+  flyer.addEventListener('animationend', (e) => {
+    if (e.target === flyer) flyer.classList.remove('is-flying');
+  });
+  setTimeout(fly, 3000);
 }
 
 function buildDialog() {
@@ -272,6 +338,8 @@ export default function init(el) {
       const imgs = peek.tagName === 'IMG' ? [peek] : [...peek.querySelectorAll('img')];
       imgs.forEach((img) => { img.alt = ''; img.loading = 'lazy'; });
       behind.append(peek);
+    } else if (door.unlocked) {
+      behind.innerHTML = `<span class="ac-friend">${CHARACTERS[door.day % CHARACTERS.length]}</span>`;
     } else {
       behind.innerHTML = `<span class="ac-star">${STAR_SVG}</span>`;
     }
@@ -318,6 +386,10 @@ export default function init(el) {
   stage.className = 'ac-stage';
   stage.append(snow(42), status, grid);
   el.replaceChildren(stage, dialog);
+  if (!reducedMotion()) {
+    startPeekers(grid);
+    startFlyover(stage);
+  }
 
   const fromHash = window.location.hash.match(/^#day-(\d+)$/);
   const target = fromHash && unlocked.find((d) => d.day === +fromHash[1]);
