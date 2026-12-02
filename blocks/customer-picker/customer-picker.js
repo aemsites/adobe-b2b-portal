@@ -426,7 +426,9 @@ export default async function init(el) {
     const [index, access] = await Promise.all([loadSheet(indexUrl), loadAccess(accessUrl)]);
     source = index;
     accounts = index.state === 'ready'
-      ? buildAccounts(index.rows, access.data || [], access.defaultAccess !== false) : [];
+      ? buildAccounts(index.rows, access.data || [], access.defaultAccess !== false)
+        .filter((account) => account.Access)
+      : [];
     render();
   };
 

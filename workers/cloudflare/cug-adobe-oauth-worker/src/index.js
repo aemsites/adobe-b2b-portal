@@ -29,7 +29,7 @@ import { handlePortalRedirect, safeRedirectPath } from './portal.js';
 import { handleMagicLinkRequest } from './magiclink.js';
 import { handleShareLinkRequest } from './sharelink.js';
 import { handleStaffLoginRequest } from './stafflogin.js';
-import { handleShareApi } from './share.js';
+import { ACCOUNT_INDEX_PATH, filterAccountIndex, handleShareApi } from './share.js';
 import { isAdmin } from './access.js';
 
 // Link-borne logins are off unless explicitly enabled: the portal is Adobe IMS
@@ -326,7 +326,11 @@ const handleRequest = async (request, env) => {
   }
   const originResponse = await proxyToOrigin(request, env, url);
 
-  return checkCugAccess(originResponse, session, request, env);
+  const response = await checkCugAccess(originResponse, session, request, env);
+  if (url.pathname === ACCOUNT_INDEX_PATH && session) {
+    return filterAccountIndex(response, session.email, env);
+  }
+  return response;
 };
 
 export default {
