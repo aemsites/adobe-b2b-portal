@@ -6,10 +6,16 @@
  *   Link        | FluffyJaws URL (default https://fluffyjaws.adobe.com/fp/brand-experiences)
  *   Placeholder | text shown in the empty prompt field (optional)
  *   Button      | send button label (optional)
+ *   Label       | field label (optional)
  *   <label>     | <prompt>   — any other row is a suggestion; [brackets] mark text to replace
+ *
+ * Variant `compact` (portal hero): one-line field with the button inside, no hint, and
+ * suggestions without [brackets] open FluffyJaws straight away.
  */
+import lineIcon from '../../scripts/utils/line-icons.js';
+
 const DEFAULT_URL = 'https://fluffyjaws.adobe.com/fp/brand-experiences';
-const CONFIG_KEYS = ['link', 'placeholder', 'button'];
+const CONFIG_KEYS = ['link', 'placeholder', 'button', 'label'];
 
 export function promptUrl(base, prompt) {
   const url = new URL(base);
@@ -39,35 +45,60 @@ export default function init(el) {
     }
   });
   const base = config.link || DEFAULT_URL;
+  const compact = el.classList.contains('compact');
+  const open = (prompt) => window.open(promptUrl(base, prompt), '_blank', 'noopener');
 
   const form = document.createElement('form');
   form.className = 'fj-form';
   const label = document.createElement('label');
   label.className = 'fj-label';
   label.htmlFor = 'fj-prompt';
-  label.textContent = 'Your prompt';
-  const field = document.createElement('textarea');
+  if (compact) {
+    const tile = document.createElement('span');
+    tile.className = 'fj-tile';
+    tile.append(lineIcon('sparkles', 14));
+    const text = document.createElement('span');
+    text.textContent = config.label || 'Ask FluffyJaws';
+    label.append(tile, text);
+  } else {
+    label.textContent = config.label || 'Your prompt';
+  }
+  const field = document.createElement(compact ? 'input' : 'textarea');
   field.id = 'fj-prompt';
   field.className = 'fj-field';
-  field.rows = 3;
+  if (compact) {
+    field.type = 'text';
+    field.autocomplete = 'off';
+  } else {
+    field.rows = 3;
+  }
   field.required = true;
-  field.placeholder = config.placeholder || 'Ask FluffyJaws about an account, a meeting or a sales play…';
+  field.placeholder = config.placeholder || (compact ? 'What are you looking to do?' : 'Ask FluffyJaws about an account, a meeting or a sales play…');
   const send = document.createElement('button');
   send.type = 'submit';
   send.className = 'fj-send';
-  send.textContent = config.button || 'Open in FluffyJaws';
-  const hint = document.createElement('p');
-  hint.className = 'fj-hint';
-  hint.textContent = 'Opens FluffyJaws in a new tab with your prompt filled in. Replace anything in [brackets] first.';
+  if (compact) {
+    send.append(config.button || 'Ask', lineIcon('arrow-up', 14));
+  } else {
+    send.textContent = config.button || 'Open in FluffyJaws';
+  }
   const composer = document.createElement('div');
   composer.className = 'fj-composer';
   composer.append(field);
-  form.append(label, composer, send, hint);
+  if (compact) {
+    composer.append(send);
+    form.append(label, composer);
+  } else {
+    const hint = document.createElement('p');
+    hint.className = 'fj-hint';
+    hint.textContent = 'Opens FluffyJaws in a new tab with your prompt filled in. Replace anything in [brackets] first.';
+    form.append(label, composer, send, hint);
+  }
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!field.value.trim()) return;
-    window.open(promptUrl(base, field.value), '_blank', 'noopener');
+    open(field.value);
   });
   field.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
@@ -78,9 +109,6 @@ export default function init(el) {
 
   const children = [form];
   if (suggestions.length) {
-    const heading = document.createElement('p');
-    heading.className = 'fj-suggest-title';
-    heading.textContent = 'Try one of these';
     const list = document.createElement('ul');
     list.className = 'fj-suggestions';
     suggestions.forEach(({ label: text, prompt }) => {
@@ -91,6 +119,10 @@ export default function init(el) {
       btn.textContent = text;
       btn.title = prompt;
       btn.addEventListener('click', () => {
+        if (compact && !/\[[^\]]+\]/.test(prompt)) {
+          open(prompt);
+          return;
+        }
         field.value = prompt;
         field.focus();
         selectPlaceholder(field);
@@ -98,7 +130,13 @@ export default function init(el) {
       li.append(btn);
       list.append(li);
     });
-    children.push(heading, list);
+    if (!compact) {
+      const heading = document.createElement('p');
+      heading.className = 'fj-suggest-title';
+      heading.textContent = 'Try one of these';
+      children.push(heading);
+    }
+    children.push(list);
   }
 
   el.id = el.id || 'fluffyjaws';

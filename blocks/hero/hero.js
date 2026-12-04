@@ -10,7 +10,7 @@
  * placeholder and its leading comma are dropped.
  *
  * The hero also switches its page into the portal home layout
- * (`body.portal-page`, styles/portal.css): bento sections on desktop.
+ * (`body.portal-page`, styles/portal.css): two-column card grid on desktop.
  */
 
 import { getConfig, loadStyle } from '../../scripts/ak.js';
