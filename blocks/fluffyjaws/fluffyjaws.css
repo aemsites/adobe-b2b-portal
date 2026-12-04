@@ -162,3 +162,135 @@
   border-radius: 0;
   background: none;
 }
+
+/* Compact: one-line composer on the dark portal hero card */
+.fluffyjaws.compact {
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff8fa;
+
+  .fj-form {
+    gap: 6px;
+  }
+
+  .fj-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 680;
+  }
+
+  .fj-tile {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #cf1b4d, #803f9b);
+    color: #fff;
+  }
+
+  .fj-composer {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 47px;
+    box-sizing: border-box;
+    padding: 4px 5px 4px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: light-dark(#fff, #241e25);
+    color: light-dark(#221b22, #fbf4f8);
+
+    &:focus-within {
+      background: light-dark(#fff, #241e25);
+      box-shadow: 0 0 0 2px #ff9ead;
+    }
+  }
+
+  .fj-field {
+    flex: 1;
+    min-width: 0;
+    min-height: 37px;
+    padding: 4px 1px;
+    color: inherit;
+    font-size: 15px;
+    resize: none;
+
+    &::placeholder {
+      color: light-dark(#625762, #cbbdca);
+      opacity: 1;
+    }
+  }
+
+  .fj-send {
+    flex: none;
+    margin: 0;
+    gap: 6px;
+    min-height: 37px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    background: #c91c42;
+    font-size: 14px;
+    font-weight: 670;
+
+    &::after {
+      content: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: #ab153a;
+      transform: none;
+    }
+
+    &:focus-visible {
+      outline-color: #ff9ead;
+    }
+  }
+
+  .fj-suggestions {
+    gap: 5px;
+  }
+
+  .fj-suggestion {
+    min-height: 31px;
+    padding: 3px 9px;
+    border-color: #ffedf24d;
+    border-radius: 6px;
+    background: #ffedf210;
+    color: #fff8fa;
+    font-size: 12px;
+
+    &::before {
+      content: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      border-color: #ffedf24d;
+      background: #ffedf229;
+      transform: none;
+    }
+
+    &:focus-visible {
+      outline-color: #ff9ead;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .fj-field {
+      font-size: 16px;
+    }
+
+    .fj-send,
+    .fj-suggestion {
+      min-height: 44px;
+    }
+  }
+}

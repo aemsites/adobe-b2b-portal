@@ -1,22 +1,32 @@
 /*
  * Portal home layout — loaded by the hero block, which adds body.portal-page.
- * Main content only; header and footer are untouched.
+ * Desktop: hero card + action card on the left, feature card on the right, everything
+ * after full width. Mobile: stacked, blocks edge to edge.
  */
-.portal-page main {
-  --portal-radius: 20px;
-  --portal-gradient: linear-gradient(135deg, var(--color-adobe-red), #eb00a5 55%, #f37500);
-  --portal-shadow:
-    0 1px 2px rgb(15 23 42 / 4%),
-    0 12px 40px -12px rgb(15 23 42 / 12%);
+.portal-page {
+  --portal-page: light-dark(#f7f5f4, #171418);
+  --portal-surface: light-dark(#fff, #241e25);
+  --portal-soft: light-dark(#f7f3f3, #312833);
+  --portal-ink: light-dark(#221b22, #fbf4f8);
+  --portal-muted: light-dark(#625762, #cbbdca);
+  --portal-border: light-dark(#e6dee2, #473b47);
+  --portal-accent: light-dark(#a81837, #ff9aaa);
+  --portal-accent-soft: light-dark(#fff0f1, #472736);
 
-  padding-block: var(--spacing-l) 72px;
+  background: var(--portal-page);
+}
+
+.portal-page main {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-block: 0 32px;
+  color: var(--portal-ink);
+  font-size: 14px;
+  line-height: 1.45;
 
   > .section {
-    animation: portal-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-
-  > .section + .section {
-    margin-top: 48px;
+    min-width: 0;
   }
 
   > .section > .default-content {
@@ -25,79 +35,67 @@
     }
 
     > * + * {
-      margin-top: var(--spacing-s);
+      margin-top: 8px;
     }
 
     h2,
     h3 {
-      color: var(--color-text);
+      color: var(--portal-ink);
+      font-size: 23px;
+      font-weight: 720;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
       text-align: start;
-      font-size: clamp(22px, 2.4vw, 26px);
-      font-weight: 800;
-      letter-spacing: -0.015em;
-    }
-
-    p {
-      max-width: 64ch;
-      color: var(--color-text-secondary);
     }
   }
 
-  > .section > .default-content + .block-content {
-    margin-top: var(--spacing-l);
+  /* Mobile: blocks run edge to edge */
+  > .section:not(:has(.hero)) > .block-content {
+    max-width: none;
   }
 
-  /* Card sections: the section itself is the panel */
-  > .section:has(.fluffyjaws),
-  > .section:has(.checklist) {
-    box-sizing: border-box;
-    padding: 28px var(--spacing-l);
-    background: var(--color-surface);
-    box-shadow: var(--portal-shadow);
+  .action-card .ac-card,
+  .feature-card,
+  .resource-library .rl-catalog {
+    border-inline: 0;
+    border-radius: 0;
+  }
 
-    > .default-content,
-    > .block-content {
+  .resource-library .rl-head {
+    padding-inline: 16px;
+  }
+
+  /* Footer note after the library */
+  > .section:has(.resource-library) {
+    > .default-content {
       max-width: none;
+      padding-inline: 16px;
     }
-  }
 
-  > .section:has(.fluffyjaws) {
-    position: relative;
-    border: 1px solid transparent;
-    background:
-      linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-      var(--portal-gradient) border-box;
-
-    > .default-content h2 {
+    > .block-content + .default-content {
       display: flex;
-      align-items: center;
-      gap: var(--spacing-s);
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 10px;
+      margin-top: 15px;
+      padding-top: 9px;
+      border-top: 1px solid var(--portal-border);
+      color: var(--portal-muted);
+      font-size: 12px;
 
-      &::before {
-        content: "";
-        flex-shrink: 0;
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        background:
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z'/%3E%3C/svg%3E") center / 18px no-repeat,
-          var(--portal-gradient);
+      > * + * {
+        margin-top: 0;
       }
     }
   }
 
-  > .section:has(.checklist) {
-    border: 1px solid var(--color-border);
-  }
-
   @media (width >= 1000px) {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--spacing-l);
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: 9px 13px;
+    align-items: start;
     max-width: calc(1200px + 48px);
     margin-inline: auto;
-    padding-block: var(--spacing-l) 96px;
+    padding-block: 18px 32px;
 
     > .section {
       grid-column: 1 / -1;
@@ -105,68 +103,49 @@
       margin-inline: 0;
     }
 
-    > .section + .section {
-      margin-top: 64px;
+    > .section:has(.hero) {
+      grid-column: 1;
+      grid-row: 1;
     }
 
-    > .section:has(.fluffyjaws),
-    > .section:has(.checklist) {
-      padding: 36px;
-      border-radius: var(--portal-radius);
+    > .section:has(.action-card) {
+      grid-column: 1;
+      grid-row: 2;
     }
 
-    /* Bento pairs: FluffyJaws + checklist, recent accounts + the cards after it */
-    > .section:has(.fluffyjaws):has(+ .section .checklist) {
-      grid-column: 1 / 8;
+    > .section:has(.feature-card) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
     }
 
-    > .section:has(.fluffyjaws) + .section:has(.checklist) {
-      grid-column: 8 / -1;
+    > .section:has(.resource-library) {
+      margin-top: 8px;
+
+      > .default-content {
+        padding-inline: 0;
+      }
     }
 
-    > .section:has(.recent-accounts):has(+ .section .link-cards) {
-      grid-column: 1 / 6;
+    .action-card .ac-card,
+    .feature-card,
+    .resource-library .rl-catalog {
+      border-inline: 1px solid var(--portal-border);
     }
 
-    > .section:has(.recent-accounts) + .section:has(.link-cards) {
-      grid-column: 6 / -1;
+    .action-card .ac-card {
+      border-radius: 10px;
     }
 
-    > .section:has(.fluffyjaws) + .section:has(.checklist),
-    > .section:has(.recent-accounts) + .section:has(.link-cards) {
-      /* Same row as the previous section */
-      margin-top: 64px;
+    .feature-card {
+      border-radius: 13px;
     }
 
-    > .section:has(.recent-accounts) + .section:has(.link-cards) .lc-grid {
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    .resource-library .rl-catalog {
+      border-radius: 11px;
     }
 
-    > .section:has(.recent-accounts) {
-      display: flex;
-      flex-direction: column;
+    .resource-library .rl-head {
+      padding-inline: 0;
     }
-
-    .lc-grid {
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    > .section {
-      animation: none;
-    }
-  }
-}
-
-@keyframes portal-rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
   }
 }

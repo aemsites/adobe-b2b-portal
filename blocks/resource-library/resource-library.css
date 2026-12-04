@@ -1,0 +1,335 @@
+.resource-library {
+  --rl-surface: var(--portal-surface, var(--color-surface));
+  --rl-soft: var(--portal-soft, var(--color-surface-alt));
+  --rl-ink: var(--portal-ink, var(--color-text));
+  --rl-muted: var(--portal-muted, var(--color-text-secondary));
+  --rl-border: var(--portal-border, var(--color-border));
+  --rl-accent: var(--portal-accent, var(--color-adobe-red));
+  --rl-accent-soft: var(--portal-accent-soft, light-dark(#fff0f1, #472736));
+
+  display: grid;
+  gap: 10px;
+  color: var(--rl-ink);
+  font-size: 14px;
+  line-height: 1.45;
+  scroll-margin-top: 80px;
+
+  [hidden] {
+    display: none !important;
+  }
+
+  :is(button, a, select, summary):focus-visible {
+    outline: 2px solid var(--rl-accent);
+    outline-offset: 3px;
+  }
+
+  .rl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 3px 10px;
+
+    h2,
+    h3 {
+      margin: 0;
+      color: var(--rl-ink);
+      font-size: 23px;
+      font-weight: 720;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      text-align: start;
+    }
+  }
+
+  .rl-count {
+    margin: 0;
+    color: var(--rl-muted);
+    font-size: 12px;
+  }
+
+  .rl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 620;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .rl-catalog {
+    border: 1px solid var(--rl-border);
+    border-radius: 11px;
+    background: var(--rl-surface);
+  }
+
+  .rl-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px 9px;
+    padding-inline: 9px;
+    border-bottom: 1px solid var(--rl-border);
+  }
+
+  .rl-category {
+    position: relative;
+    min-height: 41px;
+    padding: 4px 5px;
+    border: 0;
+    background: none;
+    color: var(--rl-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 620;
+
+    &:hover {
+      color: var(--rl-ink);
+    }
+
+    &[aria-pressed="true"] {
+      color: var(--rl-accent);
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-inline: 4px;
+        bottom: -1px;
+        height: 2px;
+        background: var(--rl-accent);
+      }
+    }
+  }
+
+  .rl-refine {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--rl-border);
+
+    summary {
+      width: fit-content;
+      min-height: 30px;
+      box-sizing: border-box;
+      padding: 4px 0;
+      color: var(--rl-accent);
+      font-size: 13px;
+      font-weight: 620;
+      cursor: pointer;
+    }
+  }
+
+  .rl-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 5px 10px;
+    padding-block: 4px;
+  }
+
+  .rl-control {
+    display: grid;
+    gap: 3px;
+    max-width: 100%;
+    color: var(--rl-muted);
+    font-size: 12px;
+
+    select {
+      min-height: 35px;
+      max-width: 100%;
+      padding: 4px 5px;
+      border: 1px solid var(--rl-border);
+      border-radius: 6px;
+      background: var(--rl-surface);
+      color: var(--rl-ink);
+      font-size: 13px;
+    }
+  }
+
+  .rl-reset,
+  .rl-more {
+    color: var(--rl-accent);
+  }
+
+  .rl-more {
+    margin: 2px 5px 5px;
+
+    &:hover {
+      background: var(--rl-soft);
+    }
+  }
+
+  .rl-rows {
+    display: grid;
+  }
+
+  .rl-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 55px;
+    padding: 8px 10px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+
+    & + .rl-row {
+      border-top: 1px solid var(--rl-border);
+    }
+
+    &:hover {
+      background: var(--rl-soft);
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+
+    > .line-icon {
+      color: var(--rl-muted);
+    }
+  }
+
+  .rl-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--rl-accent-soft);
+    color: var(--rl-accent);
+  }
+
+  .rl-row-main {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .rl-row-title {
+    font-weight: 640;
+  }
+
+  .rl-row-meta {
+    color: var(--rl-muted);
+    font-size: 12px;
+  }
+
+  .rl-row-state {
+    color: var(--rl-accent);
+    font-weight: 620;
+  }
+
+  .rl-empty {
+    margin: 0;
+    padding: 11px;
+    color: var(--rl-muted);
+  }
+
+  .rl-dialog {
+    width: min(535px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid var(--rl-border);
+    border-radius: 12px;
+    background: var(--rl-surface);
+    color: var(--rl-ink);
+
+    &::backdrop {
+      background: #1a0e17c4;
+    }
+
+    h2 {
+      margin: 0;
+      color: inherit;
+      font-size: 23px;
+      font-weight: 720;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      text-align: start;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .rl-dialog-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 7px;
+    padding: 14px;
+    border-bottom: 1px solid var(--rl-border);
+  }
+
+  .rl-kicker {
+    color: var(--rl-accent);
+    font-size: 12px;
+    font-weight: 660;
+  }
+
+  .rl-close:hover {
+    background: var(--rl-soft);
+  }
+
+  .rl-dialog-body {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+
+    dl {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 12px;
+      margin: 0;
+    }
+
+    dt {
+      font-weight: 640;
+    }
+
+    dd {
+      margin: 0;
+      color: var(--rl-muted);
+    }
+  }
+
+  .rl-dialog-note {
+    color: var(--rl-muted);
+    font-size: 12px;
+  }
+
+  .rl-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    .rl-button {
+      border-color: var(--rl-border);
+      color: var(--rl-accent);
+
+      &:hover {
+        background: var(--rl-accent-soft);
+      }
+    }
+  }
+
+  @media (pointer: coarse) {
+    :is(.rl-button, .rl-category, summary, select) {
+      min-height: 44px;
+    }
+  }
+}
