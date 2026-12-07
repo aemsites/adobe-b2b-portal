@@ -1,2 +1,7 @@
 {"ts":"2026-11-30T14:11:42Z","skill":"stardust:master","phase":"redesign","event":"start","detail":"portal page redesign (main content only)"}
 {"ts":"2026-11-30T14:16:40Z","skill":"stardust:stardust","phase":"redesign","event":"end","detail":"portal restyle done"}
+{"ts":"2026-12-07T12:53:42Z","skill":"stardust:extract","phase":"discovery","event":"start","detail":"Approved single-page root landing prototype; preserve existing adobe/portal"}
+{"ts":"2026-12-07T12:56:26Z","skill":"stardust:extract","phase":"discovery","event":"end","detail":"1 explicitly selected page; source content unfinished; live evidence 1/1"}
+{"ts":"2026-12-07T12:56:26Z","skill":"stardust:extract","phase":"brand-surface-extraction","event":"end","detail":"Adobe Clean and red/plum captured; no headline or catalogue; thin content surface"}
+{"ts":"2026-12-07T13:03:27Z","skill":"stardust:prototype","phase":"render","event":"start","detail":"Approved root-page brief; inline Impeccable craft playbook; no runtime JS"}
+{"ts":"2026-12-07T13:03:40Z","skill":"stardust:prototype","phase":"audit","event":"start","detail":"Checking design, accessibility and responsive behavior before prototyped status"}

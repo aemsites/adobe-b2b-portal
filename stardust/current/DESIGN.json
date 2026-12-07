@@ -1,0 +1,67 @@
+{
+  "extensions": {
+    "breakpoints": {
+      "containerMaxWidth": "778px",
+      "probeWidth": 2560,
+      "shellMaxWidth": "1248px",
+      "caps": [
+        {
+          "kind": "shell",
+          "px": 1248,
+          "via": "max-width",
+          "selector": "body.portal-page > main",
+          "pages": [
+            "https://b2b.aem.now/"
+          ]
+        },
+        {
+          "kind": "content",
+          "px": 778,
+          "via": "fixed",
+          "selector": "body.portal-page > main > div.section",
+          "pages": [
+            "https://b2b.aem.now/"
+          ]
+        },
+        {
+          "kind": "module",
+          "px": 352,
+          "via": "max-width",
+          "selector": "main > div.section > div.block-content > div.teaser",
+          "pages": [
+            "https://b2b.aem.now/"
+          ]
+        }
+      ],
+      "modules": [
+        {
+          "url": "https://b2b.aem.now/",
+          "section": 0,
+          "selector": "body.portal-page > main > div.section > div.block-content",
+          "px": null
+        },
+        {
+          "url": "https://b2b.aem.now/",
+          "section": 1,
+          "selector": "body.portal-page > main > div.section > div.default-content",
+          "px": null
+        },
+        {
+          "url": "https://b2b.aem.now/",
+          "section": 2,
+          "selector": "body.portal-page > main > div.section > div.block-content",
+          "px": 352
+        }
+      ],
+      "capRegister": [],
+      "capProvenance": {
+        "writtenBy": "skills/replica/scripts/cap-probe.mjs",
+        "writtenAt": "2026-12-07T12:54:52.904Z",
+        "baseWidth": 1440,
+        "urls": [
+          "https://b2b.aem.now/"
+        ]
+      }
+    }
+  }
+}
