@@ -2,7 +2,7 @@
  * Recent accounts: the accounts this user last opened in the account finder.
  *
  * Reads the `cp-recent-accounts` list that customer-picker writes when an
- * account dialog opens ({ company, folder, ts }, newest first), so no new
+ * account opens ({ company, folder, ts }, newest first), so no new
  * tracking is introduced. Per browser, like the picker itself.
  *
  * Authored content model:

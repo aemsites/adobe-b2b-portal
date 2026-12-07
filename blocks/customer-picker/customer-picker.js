@@ -4,8 +4,8 @@
  * Lists every account page under `/accounts/` from the `/accounts/query-index.json`
  * query index (see helix-query.yaml), enriched with who can open each account
  * (email domains and/or emails) from the worker's `/auth/accounts`. Searchable,
- * paginated table with a details dialog to open or edit an account and manage
- * who has access to it (`/auth/access`, `/auth/share`).
+ * paginated table with direct account links and a sharing/details dialog to edit
+ * an account and manage who has access to it (`/auth/access`, `/auth/share`).
  *
  * Authored content model: a link to the index JSON. Any other `.json` link (e.g.
  * the legacy `/data/company-list.json`) falls back to `/accounts/query-index.json`.
@@ -154,7 +154,8 @@ function renderTable(rows, openDialog, recordOpen) {
     const wrap = node('div', 'cp-company-wrap');
     const avatar = node('span', 'cp-company-avatar', initials(account.Company));
     avatar.setAttribute('aria-hidden', 'true');
-    const name = button(account.Company, 'cp-company', () => openDialog(name, account));
+    const name = pageLink(account.Company, account.Folder, 'cp-company');
+    name.addEventListener('click', () => recordOpen(account));
     name.dataset.reportAction = 'company';
     wrap.append(avatar, name);
     companyCell.append(wrap);
@@ -213,7 +214,7 @@ function renderPagination(page, onChange) {
   return nav;
 }
 
-function buildRecentBand(accounts, onOpen) {
+function buildRecentBand(accounts, recordOpen) {
   const byFolder = new Map(accounts.map((a) => [a.Folder, a]));
   const resolved = readRecent().map((e) => byFolder.get(accountPath(e.folder))).filter(Boolean)
     .slice(0, RECENT_SHOWN);
@@ -222,7 +223,8 @@ function buildRecentBand(accounts, onOpen) {
   band.append(node('h2', 'cp-recent-heading', 'Recently viewed'));
   const cards = node('div', 'cp-recent-cards');
   resolved.forEach((account) => {
-    const card = button('', 'cp-card', () => onOpen(card, account));
+    const card = pageLink('', account.Folder, 'cp-card');
+    card.addEventListener('click', () => recordOpen(account));
     card.dataset.folder = account.Folder;
     card.append(node('span', 'cp-card-name', account.Company), node('span', 'cp-card-arrow', '→'));
     cards.append(card);
@@ -303,8 +305,14 @@ export default async function init(el) {
 
   function refreshRecents() {
     // eslint-disable-next-line no-use-before-define
-    const band = buildRecentBand(accounts, showDialog);
+    const band = buildRecentBand(accounts, recordOpen);
     recents.replaceChildren(...(band ? [band] : []));
+  }
+
+  function recordOpen(account) {
+    pushRecent(account);
+    // Keep the activated link attached until its native navigation has run.
+    requestAnimationFrame(refreshRecents);
   }
 
   function showDialog(control, account, share = false) {
@@ -392,10 +400,7 @@ export default async function init(el) {
     count.textContent = `${fmtCount(first)}-${fmtCount(last)} of ${fmtAccounts(page.total)}`;
     refreshRecents();
     if (page.rows.length) {
-      results.append(renderTable(page.rows, showDialog, (account) => {
-        pushRecent(account);
-        refreshRecents();
-      }));
+      results.append(renderTable(page.rows, showDialog, recordOpen));
     } else {
       const empty = node('div', 'cp-empty');
       empty.append(node('h3', '', state.query ? 'No matching accounts' : 'No accounts yet'));
