@@ -45,5 +45,11 @@ export default function init(el) {
     if (path) path.toggle(true);
   };
   window.addEventListener('hashchange', revealHash);
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0
+      || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target?.closest?.('a[href^="#"]');
+    if (link?.hash === window.location.hash) revealHash();
+  });
   revealHash();
 }

@@ -3,16 +3,21 @@ import init from '../../blocks/readiness-paths/readiness-paths.js';
 
 describe('readiness-paths', () => {
   let block;
+  let jump;
 
   beforeEach(() => {
     block = document.createElement('div');
     block.className = 'readiness-paths';
     block.innerHTML = '<div><div><h3 id="test-sales-play">Sales play</h3><p>Description</p></div><div><p><a href="/login">Sign in</a></p></div></div>';
     document.body.append(block);
+    jump = document.createElement('a');
+    jump.href = '#test-sales-play';
+    document.body.append(jump);
   });
 
   afterEach(() => {
     block.remove();
+    jump.remove();
     window.history.replaceState(null, '', window.location.pathname);
   });
 
@@ -50,5 +55,15 @@ describe('readiness-paths', () => {
     init(other);
     expect(block.querySelector('button').getAttribute('aria-controls'))
       .not.to.equal(other.querySelector('button').getAttribute('aria-controls'));
+  });
+
+  it('reopens a collapsed path when its already-current fragment link is clicked', () => {
+    window.history.replaceState(null, '', '#test-sales-play');
+    init(block);
+    const button = block.querySelector('button');
+    button.click();
+    expect(button.getAttribute('aria-expanded')).to.equal('false');
+    jump.click();
+    expect(button.getAttribute('aria-expanded')).to.equal('true');
   });
 });

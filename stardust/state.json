@@ -50,8 +50,11 @@
         "runtime": "ak.js",
         "contentPath": "content/index.html",
         "daPath": "/index",
-        "status": "validated-locally",
-        "validation": "Focused browser tests and responsive native-runtime checks; formal generic Stardust conversion gates are not claimed for this unsupported runtime."
+        "status": "published",
+        "url": "https://b2b.aem.now/",
+        "publishedAt": "2026-12-07T13:53:06.511Z",
+        "pullRequest": "https://github.com/aemsites/adobe-b2b-portal/pull/23",
+        "validation": "Focused browser tests and live responsive native-runtime checks at 360–1920px. Delivered heading slugs verified and used for all preparation links. Formal generic Stardust conversion gates are not claimed for this unsupported runtime."
       },
       "history": [
         {
