@@ -38,18 +38,6 @@ Header changes: `nav` metadata overrides the nav fragment path (`header` metadat
 
 Open questions: account data beyond the existing pages (keep Salesforce as system of record); leaderboard/badges need privacy + works-council review (see Telemetry — emails are never sent to analytics).
 
-### Advent calendar (`/adobe/advent-calendar`)
-
-Festive December page: 24 doors, doors up to today open a dialog. Draft: `drafts/advent-calendar/index.html` (static full document, uses the Field Readiness nav; preview `python3 -m http.server` → `/drafts/advent-calendar/index.html`). DA page: `/adobe/advent-calendar`.
-- **advent-calendar block** — DA table, two columns. Optional config rows `Year | 2026` (default: current year) and `Month | 12` (default December). Every other row is `day number | door content` (heading, text, image, links; bold/italic links become buttons). The first image also peeks out of an opened door; without one a holiday character (elf, gingerbread man, penguin, snowman, reindeer) sits behind it.
-- **Unlocking:** a door opens when its date (`Year`/`Month`/day, local time) is today or earlier; locked doors show a lock, an "Opens in N days" hint and shake when clicked. `?advent-date=2026-12-24` overrides today for previewing.
-- **Layout:** with exactly 24 doors they are shuffled (fixed order) with door 24 as a 2×2 feature and 6/13/19 wide, 1/17 tall → 8×4 on desktop (≥1000px), 4 columns ≥600px, 3 on mobile. Other door counts render in day order.
-- **Look:** the section containing the block becomes a night-sky stage (red/magenta glow, stars, falling snow); default content in that section (eyebrow `<p>` before the `<h1>`, intro) is centered white text. Doors swing open in 3D from the left hinge with a confetti burst; today's door pulses gold. Status strip: opened count + progress bar + days to go.
-- **Dialog:** native `<dialog>` with day number header, authored content (moved in, not cloned, so nested blocks keep their listeners), Previous/Next across unlocked doors, Esc/backdrop/close button. URL hash `#day-N` deep-links to an unlocked door. Bottom sheet under 600px.
-- **Holiday characters** (`characters.js`, inline SVGs): every few seconds a character peeks over the top of a closed door (sometimes with a speech bubble) or out of an unlocked door that swings ajar; Rudolph pulls Santa's sleigh across the section every 20–30 s. Paused while the tab is hidden; disabled for `prefers-reduced-motion`.
-- **State:** opened doors in localStorage `advent-calendar:<path>`. Locked door content is still in the HTML — don't put secrets behind future doors.
-- Inside the dialog, use `div`s, never `header`/`footer` — global site header/footer styles leak onto them.
-
 ### Enablement: Brand Theft Auto (`/enablement/bta`)
 
 Gamified sales-kickoff page migrated from `markszulc/portal` (DA `markszulc/portal/index`). Only the runtime code came across — no tests, prototype or boilerplate.
