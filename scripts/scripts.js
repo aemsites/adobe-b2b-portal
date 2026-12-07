@@ -41,7 +41,18 @@ async function composeRoute(pathname = window.location.pathname) {
   await composeDashboard(main, pathname);
 }
 
+// Signed-in visitors skip the public landing page and go straight to the portal.
+function redirectSignedInFromRoot() {
+  const { pathname, searchParams } = new URL(window.location.href);
+  if (!['/', '/index'].includes(pathname)) return false;
+  if (searchParams.has('dapreview') || searchParams.has('quick-edit')) return false;
+  if (!/(?:^|;\s*)signed_in=1(?:;|$)/.test(document.cookie)) return false;
+  window.location.replace('/adobe/portal');
+  return true;
+}
+
 export async function loadPage() {
+  if (redirectSignedInFromRoot()) return;
   setConfig({ hostnames, locales, linkBlocks, components, decorateArea });
   await loadArea();
   await composeRoute();
