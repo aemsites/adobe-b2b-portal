@@ -1,4 +1,5 @@
 import { expect } from '@esm-bundle/chai';
+import initPicker from '../../blocks/customer-picker/customer-picker.js';
 import {
   accountRoot,
   buildAccounts,
@@ -69,6 +70,91 @@ describe('customer-picker › buildAccounts', () => {
     const page = paginate(new Array(30).fill({}), { page: 9, size: 25 });
     expect(page).to.include({ page: 2, pageCount: 2, total: 30 });
     expect(page.rows).to.have.length(5);
+  });
+});
+
+describe('customer-picker › account navigation', () => {
+  const folder = '/accounts/e/example-co/';
+  const recentKey = 'cp-recent-accounts';
+  let block;
+  let originalFetch;
+  let savedRecents;
+  let dialog;
+
+  beforeEach(async () => {
+    originalFetch = window.fetch;
+    savedRecents = localStorage.getItem(recentKey);
+    localStorage.setItem(recentKey, JSON.stringify([{ company: 'ExampleCo', folder, ts: 1 }]));
+    window.fetch = async (url) => {
+      const { pathname } = new URL(url, window.location.origin);
+      if (pathname === '/accounts/query-index.json') {
+        return new Response(JSON.stringify({ data: [{ path: folder, title: 'ExampleCo' }] }));
+      }
+      if (pathname === '/auth/accounts') {
+        return new Response(JSON.stringify({ data: [{ url: folder, access: true }] }));
+      }
+      if (pathname === '/auth/access') {
+        return new Response(JSON.stringify({ path: folder, canEdit: false, entries: [] }));
+      }
+      throw new Error(`Unexpected request: ${url}`);
+    };
+    block = document.createElement('div');
+    block.className = 'customer-picker';
+    block.addEventListener('click', (event) => {
+      if (event.target.closest('a')) event.preventDefault();
+    });
+    document.body.append(block);
+    await initPicker(block);
+    dialog = document.querySelector('.cp-report-dialog');
+  });
+
+  afterEach(async () => {
+    await new Promise((resolve) => { requestAnimationFrame(resolve); });
+    dialog.close();
+    dialog.remove();
+    block.remove();
+    window.fetch = originalFetch;
+    if (savedRecents === null) localStorage.removeItem(recentKey);
+    else localStorage.setItem(recentKey, savedRecents);
+  });
+
+  it('links account names directly to their page and records the visit without a dialog', () => {
+    const name = block.querySelector('.cp-company');
+    expect(name.tagName).to.equal('A');
+    expect(name.getAttribute('href')).to.equal(folder);
+    expect(name.target).to.equal('_blank');
+    name.click();
+    expect(dialog.open).to.equal(false);
+    const [recent] = JSON.parse(localStorage.getItem(recentKey));
+    expect(recent.folder).to.equal(folder);
+    expect(recent.ts).to.be.greaterThan(1);
+  });
+
+  it('forwards a non-interactive row click to the account link', () => {
+    let clicks = 0;
+    block.querySelector('.cp-company').addEventListener('click', () => { clicks += 1; });
+    block.querySelector('td.cp-website').click();
+    expect(clicks).to.equal(1);
+    expect(dialog.open).to.equal(false);
+  });
+
+  it('links recent accounts directly to their page and refreshes the visit', () => {
+    const card = block.querySelector('.cp-card');
+    expect(card.tagName).to.equal('A');
+    expect(card.getAttribute('href')).to.equal(folder);
+    card.click();
+    expect(dialog.open).to.equal(false);
+    expect(JSON.parse(localStorage.getItem(recentKey))[0].ts).to.be.greaterThan(1);
+  });
+
+  it('keeps the details and access dialog available through Share', () => {
+    block.querySelector('.cp-share-action').click();
+    expect(dialog.open).to.equal(true);
+    expect(dialog.querySelector('.cp-dialog-title').textContent).to.equal('ExampleCo');
+    expect(dialog.querySelector('.cp-dialog-cta').getAttribute('href')).to.equal(folder);
+    expect(dialog.querySelector('.cp-share')).to.exist;
+    dialog.querySelector('.cp-dialog-close').click();
+    expect(dialog.open).to.equal(false);
   });
 });
 

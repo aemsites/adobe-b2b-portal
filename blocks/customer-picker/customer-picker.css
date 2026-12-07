@@ -192,6 +192,8 @@
 }
 
 .customer-picker .cp-company {
+  display: inline-flex;
+  align-items: center;
   min-width: 44px;
   min-height: 44px;
   border: 0;
@@ -199,6 +201,7 @@
   background: transparent;
   color: var(--color-text);
   text-align: left;
+  text-decoration: none;
   overflow-wrap: anywhere;
   font-size: 13px;
   font-weight: 600;
@@ -332,6 +335,7 @@
   background: var(--color-surface);
   color: var(--color-text-secondary);
   font-size: 11px;
+  text-decoration: none;
 }
 
 .customer-picker.cp-report-dialog {
