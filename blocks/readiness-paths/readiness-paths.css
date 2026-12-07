@@ -1,0 +1,98 @@
+.readiness-paths {
+  border-top: 1px solid #d5cfcc;
+}
+
+.readiness-paths .readiness-path {
+  position: relative;
+  padding: 24px 52px 24px 0;
+  border-bottom: 1px solid #d5cfcc;
+}
+
+.readiness-paths h3 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.readiness-paths button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+.readiness-paths button::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.readiness-paths .readiness-path-icon {
+  position: absolute;
+  top: 24px;
+  right: 0;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d5cfcc;
+  border-radius: 50%;
+}
+
+.readiness-paths .readiness-path-icon::before,
+.readiness-paths .readiness-path-icon::after {
+  position: absolute;
+  top: 16px;
+  right: 9px;
+  width: 16px;
+  height: 2px;
+  background: currentcolor;
+  content: "";
+}
+
+.readiness-paths .readiness-path-icon::after {
+  transform: rotate(90deg);
+}
+
+.readiness-paths button[aria-expanded="true"] .readiness-path-icon::after {
+  display: none;
+}
+
+.readiness-paths p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.readiness-paths .readiness-path-content {
+  position: relative;
+  padding-top: 18px;
+}
+
+.readiness-paths .readiness-path-content a {
+  color: var(--color-adobe-red, #e60000);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.readiness-paths button:focus-visible {
+  outline: 2px solid var(--color-adobe-red, #e60000);
+  outline-offset: 6px;
+}
+
+@media (width >= 1000px) {
+  .readiness-paths .readiness-path {
+    padding-left: 16px;
+  }
+
+  .readiness-paths h3 {
+    font-size: 28px;
+  }
+
+  .readiness-paths .readiness-path-icon {
+    right: 16px;
+  }
+}

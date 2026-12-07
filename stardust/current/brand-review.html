@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stardust:provenance writer=extract read=_brand-extraction.json,_computed-styles.json,pages/index.json synthesized=brand-review -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captured brand — Adobe Field Enablement Portal</title>
+<style>
+:root { color-scheme: light; font-family: "Adobe Clean", Arial, sans-serif; color: #251522; background: #f7f5f4; }
+* { box-sizing: border-box; }
+body { max-width: 1100px; margin: auto; padding: 32px 24px; line-height: 1.6; }
+h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.1; }
+h2 { font-size: 28px; } a { color: #a00000; }
+nav { position: sticky; top: 0; padding: 12px; background: #fff; display: flex; flex-wrap: wrap; gap: 20px; }
+section { padding: 28px 0; border-bottom: 1px solid #d5ced2; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.box { padding: 20px; background: #fff; border-radius: 13px; overflow-wrap: anywhere; }
+.swatch { display: block; height: 64px; border: 1px solid #d5ced2; border-radius: 8px; }
+.tag { font-size: 13px; font-weight: 400; } code { overflow-wrap: anywhere; }
+img.page { display: block; width: min(100%, 480px); height: auto; border: 1px solid #d5ced2; }
+small { display: block; margin-top: 16px; }
+</style>
+</head>
+<body>
+<header><img src="assets/logo.svg" width="32" height="29" alt="Adobe"><h1>Adobe Field Enablement Portal</h1><p>Explore the latest features and updates from the Adobe Experience Manager team.</p><a href="https://b2b.aem.now/">https://b2b.aem.now/</a></header>
+<nav aria-label="Review sections"><a href="#coverage">Coverage</a><a href="#pages">Page</a><a href="#palette">Palette</a><a href="#type">Type</a><a href="#tensions">Tensions</a></nav>
+<main>
+<section id="coverage"><h2>Coverage <span class="tag">home-only</span></h2><div class="grid"><div class="box">1 page captured<br>HTTP 200 · Playwright</div><div class="box">Medium wait<br>2500ms</div><div class="box">Thin content surface<br>6 colors · 1 font family</div></div><p>No visible headings, resource catalogue, or usable proof captured. The page is not a login wall, but the main copy is unfinished.</p><small>Source: pages/index.json; _crawl-log.json</small></section>
+<section id="pages"><h2>Captured page <span class="tag">observed</span></h2><img class="page" src="assets/screenshots/index-thumb.png" width="480" height="426" alt="Source page showing a plum panel, empty media area, placeholder copy and QR code"><p>Welcome to the Adobe Customer Portal · <code>/</code></p></section>
+<section id="palette"><h2>Palette <span class="tag">home-only</span></h2><div class="grid">
+<div class="box"><span class="swatch" style="background:#e60000"></span>Adobe red · #e60000<br>Sign-in and teaser buttons</div>
+<div class="box"><span class="swatch" style="background:#251522"></span>Portal plum · #251522<br>Main panel</div>
+<div class="box"><span class="swatch" style="background:#f7f5f4"></span>Page ground · #f7f5f4<br>Body</div>
+<div class="box"><span class="swatch" style="background:#fff"></span>White · #ffffff<br>Header, footer, button text</div>
+<div class="box"><span class="swatch" style="background:#000"></span>Ink · #000000<br>Header text</div>
+<div class="box"><span class="swatch" style="background:#6b7280"></span>Muted · #6b7280<br>Teaser description</div>
+</div><small>Source: _computed-styles.json § aggregate.colors; repeated values clustered by the instrument.</small></section>
+<section id="type"><h2>Typography <span class="tag">home-only</span></h2><p>Adobe Clean · 14px · weights 400 and 600 observed</p><p>We need content here immediately.</p><p>No modular heading scale: zero visible headings captured.</p><small>Source: _computed-styles.json § aggregate.type; pages/index.json § body</small></section>
+<section><h2>Voice <span class="tag">observed</span></h2><p>Hero headline: not present.</p><p>Body: “We need content here immediately.”</p><p>Actions: Sign in · Learn More. The latter targets the current page's empty fragment.</p><small>Source: pages/index.json § body, ctas</small></section>
+<section id="tensions"><h2>Tensions <span class="tag">synthesized</span></h2><div class="grid"><div class="box"><strong>Unfinished hierarchy</strong><p>Only 14px text and no visible headings. The source does not explain seller readiness.</p></div><div class="box"><strong>Unresolved media</strong><p>The first visual reads as an empty dark field. The QR image and empty-fragment CTA do not explain a next step.</p></div><div class="box"><strong>Image labels</strong><p>3 of 3 images have empty alt text. Decorative logo use is valid only beside an accessible brand label.</p></div><div class="box"><strong>Single mark variant</strong><p>Only the red Adobe logo captured. Red and plum were observed as fills only.</p></div></div><small>Source: _brand-extraction.json § tensions, detectors. Remaining detector rules did not trigger on the available page.</small></section>
+<section><h2>Motifs &amp; components <span class="tag">home-only</span></h2><p>13px plum panel · 20px sign-in pills · 8px image radius · no observed shadows or gradients.</p><p>Header: Adobe mark, portal name, sign in, theme, updates. Footer: Adobe copyright and four legal links.</p><small>Source: _computed-styles.json § aggregate.motifs; _brand-extraction.json § systemComponents</small></section>
+<section><h2>Logo &amp; favicon <span class="tag">observed</span></h2><img src="assets/logo.svg" width="60" height="54" alt="Adobe mark"><dl><dt>Source</dt><dd>header .brand-section img</dd><dt>File</dt><dd>SVG · viewBox 250 × 226.1</dd><dt>Captured</dt><dd>Red mark and source SVG favicon</dd><dt>Not captured</dt><dd>Monochrome and inverted mark variants</dd></dl></section>
+<section><h2>Spacing &amp; shape <span class="tag">observed</span></h2><p>1248px outer shell; 778px inner content cap. The unused right column is visible in the capture. A 4px spacing base is inferred, not a measured scale.</p><small>Source: _caps.json; current/DESIGN.md</small></section>
+</main>
+<footer><p>Descriptive capture only. Inputs: pages/index.json, _brand-extraction.json, _computed-styles.json and _caps.json.</p><p>Next: direct — resolve the root-page redesign. Home-only means one-page evidence; synthesized means interpretation of captured evidence.</p></footer>
+</body>
+</html>

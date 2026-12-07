@@ -1,0 +1,67 @@
+{
+  "_provenance": {
+    "writtenBy": "stardust:extract",
+    "writtenAt": "2026-12-07T13:02:00Z",
+    "readArtifacts": ["pages/index.json", "pages/index.html", "_computed-styles.json", "_caps.json"],
+    "notes": "Single-page, home-only evidence. The page renders, but its main content is unfinished. No usable hero headline, proof, resource catalogue, or working hero video was captured."
+  },
+  "origins": [{"url": "https://b2b.aem.now", "scope": "root page only"}],
+  "register": "product",
+  "signal": "signal-thin",
+  "logo": {
+    "source": "header picture img",
+    "sourceSelector": "header .brand-section img",
+    "url": "https://b2b.aem.now/media_1dd2e590a949aa3b7a1c58d4920e033a9ed7a1ab9.svg?width=750&format=svg&optimize=medium",
+    "localPath": "assets/logo.svg",
+    "variants": 1
+  },
+  "favicon": {"source": "pages/index.html link[rel=icon][type=image/svg+xml]", "localPath": "assets/favicon.svg"},
+  "palette": [
+    {"role": "Adobe red", "value": "#e60000", "usedAs": ["background"], "source": "_computed-styles.json#aggregate.colors[2]", "selector": "header .user-sign-in"},
+    {"role": "Portal plum", "value": "#251522", "usedAs": ["background"], "source": "_computed-styles.json#aggregate.colors[4]", "selector": "main > div"},
+    {"role": "Page ground", "value": "#f7f5f4", "usedAs": ["background"], "source": "_computed-styles.json#aggregate.colors[0].values[1]", "selector": "body"},
+    {"role": "Surface", "value": "#ffffff", "usedAs": ["background", "text"], "source": "_computed-styles.json#aggregate.colors[0]"},
+    {"role": "Ink", "value": "#000000", "usedAs": ["text"], "source": "_computed-styles.json#aggregate.colors[1]"},
+    {"role": "Muted text", "value": "#6b7280", "usedAs": ["text"], "source": "_computed-styles.json#aggregate.colors[5]"}
+  ],
+  "type": {
+    "headingFamily": {"name": "Adobe Clean", "basis": "Inherited body family; no visible headings were captured."},
+    "bodyFamily": {"name": "Adobe Clean", "source": "_computed-styles.json#aggregate.type"},
+    "sizes": [14],
+    "weights": [400, 600],
+    "scaleAudit": {"kind": "ad-hoc", "basis": "Only 14px text observed; no heading scale to assess."},
+    "files": [
+      {"family": "adobe-clean", "weights": [400, 700], "source": "https://use.typekit.net/pbq1nqa.css", "declarations": "assets/fonts/source-typekit.css", "licensing": "Adobe Fonts; retain original hosted delivery, do not redistribute font binaries."}
+    ]
+  },
+  "motifs": {
+    "borderRadius": {"primary": "20px", "occurrences": {"20px": 2, "13px": 1, "8px": 1}},
+    "shadows": [],
+    "gradients": [],
+    "patterns": ["pill sign-in link", "plum content panel", "header with Adobe mark"]
+  },
+  "voice": {
+    "heroHeadline": null,
+    "heroMedium": null,
+    "firstParagraph": "We need content here immediately.",
+    "description": "Explore the latest features and updates from the Adobe Experience Manager team.",
+    "ctaSamples": ["Sign in", "Learn More"],
+    "navItems": ["Adobe Field Enablement Portal"],
+    "source": "pages/index.json"
+  },
+  "systemComponents": [
+    {"kind": "header", "count": 1, "ctaLabels": ["Adobe Field Enablement Portal", "Sign in"], "source": "pages/index.html#header"},
+    {"kind": "footer", "count": 1, "ctaLabels": ["Terms of Use", "Privacy Policy", "Cookies", "Do not sell or share my personal information"], "source": "pages/index.json#ctas"}
+  ],
+  "tensions": [
+    {"id": "T-scale", "observation": "Zero visible headings; the only measured text size is 14px."},
+    {"id": "T-logo-variants", "observation": "Only the red Adobe mark was captured."},
+    {"id": "T-color-imbalance", "observation": "Adobe red and portal plum occur as fills only."},
+    {"id": "T-img-alt-empty", "observation": "All three source images have empty alt attributes; the header mark can be decorative beside the brand name."},
+    {"id": "T-unfinished-content", "observation": "Main content says 'We need content here immediately.' and Learn More points to #."}
+  ],
+  "detectors": {
+    "evaluated": ["T-scale", "T-radius-vocab", "T-cta-vocab", "T-link-content-free", "T-logo-variants", "T-color-imbalance", "T-no-tokens", "T-tokens-unused", "T-img-alt-generic", "T-embed-dominance", "T-img-alt-empty", "T-nav-conflict", "T-temporal-mark"],
+    "notTriggered": ["T-radius-vocab", "T-cta-vocab", "T-link-content-free", "T-no-tokens", "T-tokens-unused", "T-img-alt-generic", "T-embed-dominance", "T-nav-conflict", "T-temporal-mark"]
+  }
+}

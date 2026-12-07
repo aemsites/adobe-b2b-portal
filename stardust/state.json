@@ -1,8 +1,68 @@
 {
-  "_provenance": "stardust master — portal redesign; abbreviated pipeline (see direction.md § Named deviation)",
+  "_provenance": {
+    "writtenBy": "stardust:direct",
+    "writtenAt": "2026-12-07T13:03:27Z"
+  },
+  "site": {
+    "originUrl": "https://b2b.aem.now",
+    "extractedAt": "2026-12-07T12:53:50.486Z",
+    "pageCap": 1,
+    "totalDiscovered": 1,
+    "crawled": 1,
+    "scope": "User selected only the root; no whole-site discovery claim."
+  },
+  "direction": {
+    "phrase": "Adobe seller-readiness portal",
+    "directionFile": "stardust/direction.md",
+    "iaFidelity": "reimagined",
+    "scope": [
+      "index"
+    ],
+    "briefConfirmation": "Approve and build the prototype"
+  },
   "flow": "redesign",
   "flowSource": "explicit",
-  "pages": {
-    "adobe/portal": { "status": "approved", "history": [{ "status": "approved", "approvedBy": "autopilot", "note": "blocks restyled in place" }] }
-  }
+  "pages": [
+    {
+      "slug": "adobe/portal",
+      "status": "approved",
+      "history": [
+        {
+          "status": "approved",
+          "approvedBy": "autopilot",
+          "note": "blocks restyled in place"
+        }
+      ]
+    },
+    {
+      "slug": "index",
+      "url": "https://b2b.aem.now/",
+      "title": "Adobe seller-readiness portal",
+      "status": "directed",
+      "type": "landing",
+      "currentStatePath": "stardust/current/pages/index.json",
+      "approvalReceived": {
+        "at": "2026-12-07T13:18:15Z",
+        "message": "nice. merge code and publish content",
+        "scope": "root concept approved for native integration and publication"
+      },
+      "delivery": {
+        "runtime": "ak.js",
+        "contentPath": "content/index.html",
+        "daPath": "/index",
+        "status": "validated-locally",
+        "validation": "Focused browser tests and responsive native-runtime checks; formal generic Stardust conversion gates are not claimed for this unsupported runtime."
+      },
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-07T12:53:50.486Z"
+        },
+        {
+          "status": "directed",
+          "at": "2026-12-07T13:03:27Z"
+        }
+      ]
+    }
+  ]
 }

@@ -1,0 +1,1214 @@
+{
+  "_provenance": {
+    "writtenBy": "stardust:extract",
+    "writtenAt": "2026-12-07T12:54:09.558Z",
+    "script": "style-census.mjs",
+    "readArtifacts": [
+      "https://b2b.aem.now/"
+    ],
+    "widths": [
+      1440
+    ],
+    "userAgent": "browser-default",
+    "synthesizedInputs": [],
+    "failed": []
+  },
+  "pages": {
+    "https://b2b.aem.now/": {
+      "1440": {
+        "title": "Welcome to the Adobe Customer Portal",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "elements": {
+          "total": 83,
+          "visible": 56
+        },
+        "occluders": [],
+        "headings": [],
+        "text": [
+          {
+            "tag": "p",
+            "text": "We need content here immediately.",
+            "selector": "main > div > div:nth-of-type(2) > p",
+            "fontFamily": "\"Adobe Clean\", adobe-clean, montserrat, \"Trebuchet MS\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "20.3px",
+            "letterSpacing": "normal",
+            "textTransform": "none",
+            "color": "rgb(255, 248, 250)"
+          },
+          {
+            "tag": "p",
+            "text": "Explore the latest features and updates…",
+            "selector": "main > div > div:nth-of-type(3) > div:nth-of-type(2) > div > p",
+            "fontFamily": "\"Adobe Clean\", adobe-clean, montserrat, \"Trebuchet MS\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "21px",
+            "letterSpacing": "normal",
+            "textTransform": "none",
+            "color": "rgb(107, 114, 128)"
+          }
+        ],
+        "buttons": [
+          {
+            "text": "Sign in",
+            "selector": "header > div > div:nth-of-type(3) > div > div:nth-of-type(2) > a",
+            "count": 2,
+            "backgroundColor": "rgb(230, 0, 0)",
+            "color": "rgb(255, 255, 255)",
+            "borderRadius": "20px",
+            "padding": "8px 20px",
+            "border": "0px none rgb(255, 255, 255)",
+            "borderColor": "rgb(255, 255, 255)",
+            "boxShadow": "none",
+            "fontFamily": "\"Adobe Clean\", adobe-clean, montserrat, \"Trebuchet MS\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "600",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "hover": {
+              "backgroundColor": "rgb(230, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "borderColor": "rgb(255, 255, 255)",
+              "boxShadow": "none",
+              "changed": false
+            }
+          }
+        ],
+        "links": [],
+        "surfaces": [
+          {
+            "matched": "header",
+            "selector": "header",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 64
+            },
+            "backgroundColor": "rgba(255, 255, 255, 0.85)",
+            "color": "rgb(0, 0, 0)",
+            "padding": "0px 24px",
+            "maxWidth": "none",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "position": "fixed",
+            "fontFamily": "\"Adobe Clean\", adobe-clean, montserrat, \"Trebuchet MS\", sans-serif",
+            "fontSize": "16px"
+          },
+          {
+            "matched": "main",
+            "selector": "main",
+            "rect": {
+              "x": 96,
+              "y": 64,
+              "w": 1248,
+              "h": 1143
+            },
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "rgb(34, 27, 34)",
+            "padding": "18px 24px 32px",
+            "maxWidth": "1248px",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "position": "static",
+            "fontFamily": "\"Adobe Clean\", adobe-clean, montserrat, \"Trebuchet MS\", sans-serif",
+            "fontSize": "14px"
+          },
+          {
+            "matched": "footer",
+            "selector": "footer",
+            "rect": {
+              "x": 0,
+              "y": 1207,
+              "w": 1440,
+              "h": 71
+            },
+            "backgroundColor": "rgb(255, 255, 255)",
+            "color": "rgb(0, 0, 0)",
+            "padding": "0px",
+            "maxWidth": "none",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "position": "static",
+            "fontFamily": "\"Adobe Clean\", adobe-clean, montserrat, \"Trebuchet MS\", sans-serif",
+            "fontSize": "16px"
+          },
+          {
+            "matched": "main > *",
+            "selector": "main > div",
+            "rect": {
+              "x": 120,
+              "y": 82,
+              "w": 778,
+              "h": 1093
+            },
+            "backgroundColor": "rgb(37, 21, 34)",
+            "color": "rgb(255, 248, 250)",
+            "padding": "28px",
+            "maxWidth": "none",
+            "borderRadius": "13px",
+            "boxShadow": "none",
+            "position": "relative",
+            "fontFamily": "\"Adobe Clean\", adobe-clean, montserrat, \"Trebuchet MS\", sans-serif",
+            "fontSize": "14px"
+          }
+        ],
+        "radii": [
+          {
+            "value": "20px",
+            "count": 2,
+            "area": 6979,
+            "sources": [
+              "header > div > div:nth-of-type(3) > div > div:nth-of-type(2) > a",
+              "main > div > div:nth-of-type(3) > div:nth-of-type(2) > div > a"
+            ]
+          },
+          {
+            "value": "13px",
+            "count": 1,
+            "area": 850195,
+            "sources": [
+              "main > div"
+            ]
+          },
+          {
+            "value": "8px",
+            "count": 1,
+            "area": 32400,
+            "sources": [
+              "main > div > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1)"
+            ]
+          }
+        ],
+        "shadows": [],
+        "gradients": [],
+        "bgColors": [
+          {
+            "value": "rgb(230, 0, 0)",
+            "count": 2,
+            "area": 6979,
+            "sources": [
+              "header > div > div:nth-of-type(3) > div > div:nth-of-type(2) > a",
+              "main > div > div:nth-of-type(3) > div:nth-of-type(2) > div > a"
+            ]
+          },
+          {
+            "value": "rgb(247, 245, 244)",
+            "count": 1,
+            "area": 1841220,
+            "sources": [
+              "body"
+            ]
+          },
+          {
+            "value": "rgb(37, 21, 34)",
+            "count": 1,
+            "area": 850195,
+            "sources": [
+              "main > div"
+            ]
+          },
+          {
+            "value": "rgb(255, 255, 255)",
+            "count": 1,
+            "area": 102803,
+            "sources": [
+              "footer"
+            ]
+          },
+          {
+            "value": "rgba(255, 255, 255, 0.85)",
+            "count": 1,
+            "area": 92160,
+            "sources": [
+              "header"
+            ]
+          }
+        ],
+        "textColors": [
+          {
+            "value": "rgb(0, 0, 0)",
+            "count": 6,
+            "sources": [
+              "header > div > div:nth-of-type(1) > div > p:nth-of-type(2) > a",
+              "footer > div > div:nth-of-type(1) > div > ul > li:nth-of-type(1) > a",
+              "footer > div > div:nth-of-type(1) > div > ul > li:nth-of-type(2) > a"
+            ]
+          },
+          {
+            "value": "rgb(255, 255, 255)",
+            "count": 2,
+            "sources": [
+              "header > div > div:nth-of-type(3) > div > div:nth-of-type(2) > a",
+              "main > div > div:nth-of-type(3) > div:nth-of-type(2) > div > a"
+            ]
+          },
+          {
+            "value": "rgb(107, 114, 128)",
+            "count": 1,
+            "sources": [
+              "main > div > div:nth-of-type(3) > div:nth-of-type(2) > div > p"
+            ]
+          },
+          {
+            "value": "rgb(255, 248, 250)",
+            "count": 1,
+            "sources": [
+              "main > div > div:nth-of-type(2) > p"
+            ]
+          }
+        ],
+        "borderColors": [
+          {
+            "value": "rgba(0, 0, 0, 0.08)",
+            "count": 1,
+            "sources": [
+              "footer"
+            ]
+          }
+        ],
+        "customProps": {
+          "--grid-container-width": {
+            "declared": "1200px",
+            "computed": "1200px"
+          },
+          "--grid-column-width": {
+            "declared": "calc(var(--grid-container-width) / 12)",
+            "computed": "calc(1200px / 12)"
+          },
+          "--grid-gutter-width": {
+            "declared": "8.3%",
+            "computed": "8.3%"
+          },
+          "--spacing-xxl": {
+            "declared": "48px",
+            "computed": "48px"
+          },
+          "--spacing-xl": {
+            "declared": "32px",
+            "computed": "32px"
+          },
+          "--spacing-l": {
+            "declared": "24px",
+            "computed": "24px"
+          },
+          "--spacing-m": {
+            "declared": "12px",
+            "computed": "12px"
+          },
+          "--spacing-s": {
+            "declared": "8px",
+            "computed": "8px"
+          },
+          "--spacing-xs": {
+            "declared": "4px",
+            "computed": "4px"
+          },
+          "--color-gray-100": {
+            "declared": "#f1f1f1",
+            "computed": "#f1f1f1"
+          },
+          "--color-gray-200": {
+            "declared": "#d3d3d3",
+            "computed": "#d3d3d3"
+          },
+          "--color-gray-300": {
+            "declared": "#b5b5b5",
+            "computed": "#b5b5b5"
+          },
+          "--color-gray-400": {
+            "declared": "#999",
+            "computed": "#999"
+          },
+          "--color-gray-500": {
+            "declared": "#7d7d7d",
+            "computed": "#7d7d7d"
+          },
+          "--color-gray-600": {
+            "declared": "#636363",
+            "computed": "#636363"
+          },
+          "--color-gray-700": {
+            "declared": "#494949",
+            "computed": "#494949"
+          },
+          "--color-gray-800": {
+            "declared": "#313131",
+            "computed": "#313131"
+          },
+          "--color-gray-900": {
+            "declared": "#1b1b1b",
+            "computed": "#1b1b1b"
+          },
+          "--color-green-100": {
+            "declared": "#e1f5e3",
+            "computed": "#e1f5e3"
+          },
+          "--color-green-200": {
+            "declared": "#a3e1a8",
+            "computed": "#a3e1a8"
+          },
+          "--color-green-300": {
+            "declared": "#60cb6a",
+            "computed": "#60cb6a"
+          },
+          "--color-green-400": {
+            "declared": "#24b032",
+            "computed": "#24b032"
+          },
+          "--color-green-500": {
+            "declared": "#1e9029",
+            "computed": "#1e9029"
+          },
+          "--color-green-600": {
+            "declared": "#187220",
+            "computed": "#187220"
+          },
+          "--color-green-700": {
+            "declared": "#115418",
+            "computed": "#115418"
+          },
+          "--color-green-800": {
+            "declared": "#0c3910",
+            "computed": "#0c3910"
+          },
+          "--color-green-900": {
+            "declared": "#072009",
+            "computed": "#072009"
+          },
+          "--color-teal-100": {
+            "declared": "#e4f3f5",
+            "computed": "#e4f3f5"
+          },
+          "--color-teal-200": {
+            "declared": "#acdbdf",
+            "computed": "#acdbdf"
+          },
+          "--color-teal-300": {
+            "declared": "#71c1c9",
+            "computed": "#71c1c9"
+          },
+          "--color-teal-400": {
+            "declared": "#36a7b3",
+            "computed": "#36a7b3"
+          },
+          "--color-teal-500": {
+            "declared": "#108a96",
+            "computed": "#108a96"
+          },
+          "--color-teal-600": {
+            "declared": "#0d6d77",
+            "computed": "#0d6d77"
+          },
+          "--color-teal-700": {
+            "declared": "#0a5158",
+            "computed": "#0a5158"
+          },
+          "--color-teal-800": {
+            "declared": "#06363b",
+            "computed": "#06363b"
+          },
+          "--color-teal-900": {
+            "declared": "#041e21",
+            "computed": "#041e21"
+          },
+          "--color-blue-100": {
+            "declared": "#eaf2ff",
+            "computed": "#eaf2ff"
+          },
+          "--color-blue-200": {
+            "declared": "#b9d4ff",
+            "computed": "#b9d4ff"
+          },
+          "--color-blue-300": {
+            "declared": "#88b6ff",
+            "computed": "#88b6ff"
+          },
+          "--color-blue-400": {
+            "declared": "#5898ff",
+            "computed": "#5898ff"
+          },
+          "--color-blue-500": {
+            "declared": "#2176ff",
+            "computed": "#2176ff"
+          },
+          "--color-blue-600": {
+            "declared": "#0058e4",
+            "computed": "#0058e4"
+          },
+          "--color-blue-700": {
+            "declared": "#0041a9",
+            "computed": "#0041a9"
+          },
+          "--color-blue-800": {
+            "declared": "#002c74",
+            "computed": "#002c74"
+          },
+          "--color-blue-900": {
+            "declared": "#001942",
+            "computed": "#001942"
+          },
+          "--color-purple-100": {
+            "declared": "#f4edfb",
+            "computed": "#f4edfb"
+          },
+          "--color-purple-200": {
+            "declared": "#dfcbf2",
+            "computed": "#dfcbf2"
+          },
+          "--color-purple-300": {
+            "declared": "#c9a7ea",
+            "computed": "#c9a7ea"
+          },
+          "--color-purple-400": {
+            "declared": "#b385e1",
+            "computed": "#b385e1"
+          },
+          "--color-purple-500": {
+            "declared": "#9d60d8",
+            "computed": "#9d60d8"
+          },
+          "--color-purple-600": {
+            "declared": "#843ccb",
+            "computed": "#843ccb"
+          },
+          "--color-purple-700": {
+            "declared": "#622c98",
+            "computed": "#622c98"
+          },
+          "--color-purple-800": {
+            "declared": "#421e66",
+            "computed": "#421e66"
+          },
+          "--color-purple-900": {
+            "declared": "#251139",
+            "computed": "#251139"
+          },
+          "--color-magenta-100": {
+            "declared": "#ffebf9",
+            "computed": "#ffebf9"
+          },
+          "--color-magenta-200": {
+            "declared": "#ffc0ec",
+            "computed": "#ffc0ec"
+          },
+          "--color-magenta-300": {
+            "declared": "#ff8fde",
+            "computed": "#ff8fde"
+          },
+          "--color-magenta-400": {
+            "declared": "#ff53cc",
+            "computed": "#ff53cc"
+          },
+          "--color-magenta-500": {
+            "declared": "#eb00a5",
+            "computed": "#eb00a5"
+          },
+          "--color-magenta-600": {
+            "declared": "#bd0084",
+            "computed": "#bd0084"
+          },
+          "--color-magenta-700": {
+            "declared": "#8e0064",
+            "computed": "#8e0064"
+          },
+          "--color-magenta-800": {
+            "declared": "#630045",
+            "computed": "#630045"
+          },
+          "--color-magenta-900": {
+            "declared": "#3b002a",
+            "computed": "#3b002a"
+          },
+          "--color-red-100": {
+            "declared": "#ffecea",
+            "computed": "#ffecea"
+          },
+          "--color-red-200": {
+            "declared": "#ffc4be",
+            "computed": "#ffc4be"
+          },
+          "--color-red-300": {
+            "declared": "#ff9990",
+            "computed": "#ff9990"
+          },
+          "--color-red-400": {
+            "declared": "#ff6759",
+            "computed": "#ff6759"
+          },
+          "--color-red-500": {
+            "declared": "#f81400",
+            "computed": "#f81400"
+          },
+          "--color-red-600": {
+            "declared": "#c71000",
+            "computed": "#c71000"
+          },
+          "--color-red-700": {
+            "declared": "#950c00",
+            "computed": "#950c00"
+          },
+          "--color-red-800": {
+            "declared": "#670800",
+            "computed": "#670800"
+          },
+          "--color-red-900": {
+            "declared": "#3c0500",
+            "computed": "#3c0500"
+          },
+          "--color-orange-100": {
+            "declared": "#ffeddc",
+            "computed": "#ffeddc"
+          },
+          "--color-orange-200": {
+            "declared": "#ffc895",
+            "computed": "#ffc895"
+          },
+          "--color-orange-300": {
+            "declared": "#ff9e43",
+            "computed": "#ff9e43"
+          },
+          "--color-orange-400": {
+            "declared": "#f37500",
+            "computed": "#f37500"
+          },
+          "--color-orange-500": {
+            "declared": "#c76000",
+            "computed": "#c76000"
+          },
+          "--color-orange-600": {
+            "declared": "#9e4c00",
+            "computed": "#9e4c00"
+          },
+          "--color-orange-700": {
+            "declared": "#753800",
+            "computed": "#753800"
+          },
+          "--color-orange-800": {
+            "declared": "#4f2600",
+            "computed": "#4f2600"
+          },
+          "--color-orange-900": {
+            "declared": "#2d1500",
+            "computed": "#2d1500"
+          },
+          "--color-yellow-100": {
+            "declared": "#fff48e",
+            "computed": "#fff48e"
+          },
+          "--color-yellow-200": {
+            "declared": "#ebd400",
+            "computed": "#ebd400"
+          },
+          "--color-yellow-300": {
+            "declared": "#cab600",
+            "computed": "#cab600"
+          },
+          "--color-yellow-400": {
+            "declared": "#ab9a00",
+            "computed": "#ab9a00"
+          },
+          "--color-yellow-500": {
+            "declared": "#8c7e00",
+            "computed": "#8c7e00"
+          },
+          "--color-yellow-600": {
+            "declared": "#6e6400",
+            "computed": "#6e6400"
+          },
+          "--color-yellow-700": {
+            "declared": "#514a00",
+            "computed": "#514a00"
+          },
+          "--color-yellow-800": {
+            "declared": "#373100",
+            "computed": "#373100"
+          },
+          "--color-yellow-900": {
+            "declared": "#1e1b00",
+            "computed": "#1e1b00"
+          },
+          "--color-light-base": {
+            "declared": "255 255 255",
+            "computed": "255 255 255"
+          },
+          "--color-dark-base": {
+            "declared": "0 0 0",
+            "computed": "0 0 0"
+          },
+          "--color-light": {
+            "declared": "rgb(255 255 255)",
+            "computed": "rgb(255 255 255)"
+          },
+          "--color-dark": {
+            "declared": "rgb(0 0 0)",
+            "computed": "rgb(0 0 0)"
+          },
+          "--color-text": {
+            "declared": "light-dark(var(--color-dark), var(--color-light))",
+            "computed": "light-dark(rgb(0 0 0), rgb(255 255 255))"
+          },
+          "--color-link": {
+            "declared": "light-dark(var(--color-blue-600), var(--color-gray-100))",
+            "computed": "light-dark(#0058e4, #f1f1f1)"
+          },
+          "--color-brand": {
+            "declared": "var(--color-purple-500)",
+            "computed": "#9d60d8"
+          },
+          "--color-accent": {
+            "declared": "light-dark(var(--color-magenta-600), var(--color-magenta-500))",
+            "computed": "light-dark(#bd0084, #eb00a5)"
+          },
+          "--color-adobe-red": {
+            "declared": "#e60000",
+            "computed": "#e60000"
+          },
+          "--color-adobe-red-hover": {
+            "declared": "#c00",
+            "computed": "#c00"
+          },
+          "--color-adobe-red-dark": {
+            "declared": "light-dark(#e60000, #f33)",
+            "computed": "light-dark(#e60000, #f33)"
+          },
+          "--color-button": {
+            "declared": "var(--color-adobe-red)",
+            "computed": "#e60000"
+          },
+          "--color-button-hover": {
+            "declared": "var(--color-adobe-red-hover)",
+            "computed": "#c00"
+          },
+          "--color-shaded": {
+            "declared": "light-dark(#f9f9f9, #111)",
+            "computed": "light-dark(#f9f9f9, #111)"
+          },
+          "--color-surface": {
+            "declared": "light-dark(#fff, #1c1c1c)",
+            "computed": "light-dark(#fff, #1c1c1c)"
+          },
+          "--color-surface-alt": {
+            "declared": "light-dark(#f9fafb, #161616)",
+            "computed": "light-dark(#f9fafb, #161616)"
+          },
+          "--color-surface-raised": {
+            "declared": "light-dark(#fff, #242424)",
+            "computed": "light-dark(#fff, #242424)"
+          },
+          "--color-surface-hover": {
+            "declared": "light-dark(rgb(0 0 0 / 2%), rgb(255 255 255 / 5%))",
+            "computed": "light-dark(rgb(0 0 0 / 2%), rgb(255 255 255 / 5%))"
+          },
+          "--color-border": {
+            "declared": "light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%))",
+            "computed": "light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%))"
+          },
+          "--color-border-subtle": {
+            "declared": "light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 7%))",
+            "computed": "light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 7%))"
+          },
+          "--rpt-insight-section-bg": {
+            "declared": "light-dark(#fff, #2a2a2a)",
+            "computed": "light-dark(#fff, #2a2a2a)"
+          },
+          "--rpt-card-shadow": {
+            "declared": "0 1px 4px 0 rgb(0 0 0 / 45%),\n      0 8px 30px 0 rgb(0 0 0 / 38%),\n      0 18px 52px 0 rgb(0 0 0 / 28%)",
+            "computed": "0 4px 16px 0 rgb(15 23 42 / 4%),\n    0 8px 32px 0 rgb(15 23 42 / 4%)"
+          },
+          "--color-text-body": {
+            "declared": "light-dark(#292929, #ccc)",
+            "computed": "light-dark(#292929, #ccc)"
+          },
+          "--color-text-secondary": {
+            "declared": "light-dark(#4b5563, #b0b8c4)",
+            "computed": "light-dark(#4b5563, #b0b8c4)"
+          },
+          "--color-text-muted": {
+            "declared": "light-dark(#6b7280, #8b95a5)",
+            "computed": "light-dark(#6b7280, #8b95a5)"
+          },
+          "--color-text-faint": {
+            "declared": "light-dark(#9ca3af, #6b7580)",
+            "computed": "light-dark(#9ca3af, #6b7580)"
+          },
+          "--font-family": {
+            "declared": "'Adobe Clean', adobe-clean, montserrat, \"Trebuchet MS\", sans-serif",
+            "computed": "'Adobe Clean', adobe-clean, montserrat, \"Trebuchet MS\", sans-serif"
+          },
+          "--heading-font-size-xxl": {
+            "declared": "32.44px",
+            "computed": "32.44px"
+          },
+          "--heading-font-size-xl": {
+            "declared": "28.83px",
+            "computed": "28.83px"
+          },
+          "--heading-font-size-l": {
+            "declared": "25.63px",
+            "computed": "25.63px"
+          },
+          "--heading-font-size-m": {
+            "declared": "22.78px",
+            "computed": "22.78px"
+          },
+          "--heading-font-size-s": {
+            "declared": "20.25px",
+            "computed": "20.25px"
+          },
+          "--heading-font-size-xs": {
+            "declared": "18px",
+            "computed": "18px"
+          },
+          "--heading-line-height": {
+            "declared": "1.15",
+            "computed": "1.15"
+          },
+          "--body-font-size-xxxl": {
+            "declared": "25px",
+            "computed": "25px"
+          },
+          "--body-font-size-xxl": {
+            "declared": "22px",
+            "computed": "22px"
+          },
+          "--body-font-size-xl": {
+            "declared": "20px",
+            "computed": "20px"
+          },
+          "--body-font-size-l": {
+            "declared": "18px",
+            "computed": "18px"
+          },
+          "--body-font-size-m": {
+            "declared": "16px",
+            "computed": "16px"
+          },
+          "--body-font-size-s": {
+            "declared": "14px",
+            "computed": "14px"
+          },
+          "--body-font-size-xs": {
+            "declared": "12px",
+            "computed": "12px"
+          },
+          "--body-line-height": {
+            "declared": "1.6",
+            "computed": "1.6"
+          },
+          "--header-height": {
+            "declared": "64px",
+            "computed": "64px"
+          },
+          "--breadcrumb-height": {
+            "declared": "24px",
+            "computed": "24px"
+          }
+        },
+        "fonts": [
+          {
+            "family": "Montserrat",
+            "weight": "100 900",
+            "style": "normal",
+            "status": "unloaded"
+          },
+          {
+            "family": "Montserrat",
+            "weight": "100 900",
+            "style": "italic",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean",
+            "weight": "400",
+            "style": "normal",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean",
+            "weight": "400",
+            "style": "italic",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean",
+            "weight": "700",
+            "style": "normal",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean",
+            "weight": "700",
+            "style": "italic",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean-condensed",
+            "weight": "700",
+            "style": "normal",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean-condensed",
+            "weight": "400",
+            "style": "normal",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean-condensed",
+            "weight": "700",
+            "style": "italic",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean-condensed",
+            "weight": "400",
+            "style": "italic",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean-semi-condensed",
+            "weight": "400",
+            "style": "normal",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean-semi-condensed",
+            "weight": "400",
+            "style": "italic",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean-semi-condensed",
+            "weight": "700",
+            "style": "normal",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean-semi-condensed",
+            "weight": "700",
+            "style": "italic",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean-semilight",
+            "weight": "300",
+            "style": "normal",
+            "status": "unloaded"
+          },
+          {
+            "family": "adobe-clean-semilight",
+            "weight": "300",
+            "style": "italic",
+            "status": "unloaded"
+          }
+        ],
+        "logoCandidates": [
+          {
+            "tag": "img",
+            "selector": "header > div > div:nth-of-type(1) > div > p:nth-of-type(1) > a > picture > img",
+            "src": "https://b2b.aem.now/media_1dd2e590a949aa3b7a1c58d4920e033a9ed7a1ab9.svg?width=3000&format=webply&optimize=medium",
+            "inlineSvg": false,
+            "alt": "",
+            "ariaLabel": null,
+            "class": "",
+            "id": null,
+            "href": "/",
+            "inHomeLink": true,
+            "rect": {
+              "x": 120,
+              "y": 19,
+              "w": 27,
+              "h": 24
+            }
+          }
+        ],
+        "iconFont": null,
+        "consent": {
+          "dismissed": null
+        },
+        "finalUrl": "https://b2b.aem.now/"
+      }
+    }
+  },
+  "aggregate": {
+    "counts": {
+      "pages": 1,
+      "widths": [
+        1440
+      ],
+      "measurements": 1
+    },
+    "colors": [
+      {
+        "hex": "#ffffff",
+        "values": [
+          "rgb(255, 255, 255)",
+          "rgb(247, 245, 244)",
+          "rgb(255, 248, 250)"
+        ],
+        "weight": 7,
+        "bgArea": 1944023,
+        "by": {
+          "button-text": 2,
+          "text": 3,
+          "background": 2
+        },
+        "roles": [
+          "background"
+        ],
+        "sources": [
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "header > div > div:nth-of-type(3) > div > div:nth-of-type(2) > a",
+            "prop": "button-text"
+          },
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "header > div > div:nth-of-type(3) > div > div:nth-of-type(2) > a",
+            "prop": "text"
+          },
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "body",
+            "prop": "background"
+          },
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "footer",
+            "prop": "background"
+          },
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "main > div > div:nth-of-type(2) > p",
+            "prop": "text"
+          }
+        ]
+      },
+      {
+        "hex": "#000000",
+        "values": [
+          "rgb(0, 0, 0)"
+        ],
+        "weight": 6,
+        "by": {
+          "text": 6
+        },
+        "roles": [
+          "text"
+        ],
+        "sources": [
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "header > div > div:nth-of-type(1) > div > p:nth-of-type(2) > a",
+            "prop": "text"
+          }
+        ]
+      },
+      {
+        "hex": "#e60000",
+        "values": [
+          "rgb(230, 0, 0)"
+        ],
+        "weight": 4,
+        "bgArea": 6979,
+        "by": {
+          "background": 2,
+          "button-background": 2
+        },
+        "roles": [
+          "primary"
+        ],
+        "sources": [
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "header > div > div:nth-of-type(3) > div > div:nth-of-type(2) > a",
+            "prop": "background"
+          },
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "header > div > div:nth-of-type(3) > div > div:nth-of-type(2) > a",
+            "prop": "button-background"
+          }
+        ]
+      },
+      {
+        "hex": "#00000014",
+        "values": [
+          "rgba(0, 0, 0, 0.08)"
+        ],
+        "weight": 1,
+        "by": {
+          "border": 1
+        },
+        "roles": [
+          "border"
+        ],
+        "sources": [
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "footer",
+            "prop": "border"
+          }
+        ]
+      },
+      {
+        "hex": "#251522",
+        "values": [
+          "rgb(37, 21, 34)"
+        ],
+        "weight": 1,
+        "bgArea": 850195,
+        "by": {
+          "background": 1
+        },
+        "roles": [
+          "surface"
+        ],
+        "sources": [
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "main > div",
+            "prop": "background"
+          }
+        ]
+      },
+      {
+        "hex": "#6b7280",
+        "values": [
+          "rgb(107, 114, 128)"
+        ],
+        "weight": 1,
+        "by": {
+          "text": 1
+        },
+        "roles": [],
+        "sources": [
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "main > div > div:nth-of-type(3) > div:nth-of-type(2) > div > p",
+            "prop": "text"
+          }
+        ]
+      },
+      {
+        "hex": "#ffffffd9",
+        "values": [
+          "rgba(255, 255, 255, 0.85)"
+        ],
+        "weight": 1,
+        "bgArea": 92160,
+        "by": {
+          "background": 1
+        },
+        "roles": [],
+        "sources": [
+          {
+            "url": "https://b2b.aem.now/",
+            "selector": "header",
+            "prop": "background"
+          }
+        ]
+      }
+    ],
+    "type": {
+      "families": [
+        {
+          "family": "Adobe Clean",
+          "count": 4,
+          "headings": 0,
+          "text": 2,
+          "buttons": 2
+        }
+      ],
+      "headingFamily": "Adobe Clean",
+      "bodyFamily": "Adobe Clean",
+      "sizes": [
+        {
+          "px": 14,
+          "count": 4,
+          "headings": 0,
+          "text": 2,
+          "buttons": 2
+        }
+      ],
+      "weights": [
+        {
+          "weight": "400",
+          "count": 2,
+          "headings": 0,
+          "text": 2,
+          "buttons": 0
+        },
+        {
+          "weight": "600",
+          "count": 2,
+          "headings": 0,
+          "text": 0,
+          "buttons": 2
+        }
+      ],
+      "levels": {}
+    },
+    "motifs": {
+      "radius": {
+        "mode": "20px",
+        "areaMode": "13px",
+        "pill": null,
+        "values": [
+          {
+            "value": "20px",
+            "count": 2,
+            "area": 6979,
+            "sources": [
+              {
+                "url": "https://b2b.aem.now/",
+                "selector": "header > div > div:nth-of-type(3) > div > div:nth-of-type(2) > a"
+              },
+              {
+                "url": "https://b2b.aem.now/",
+                "selector": "main > div > div:nth-of-type(3) > div:nth-of-type(2) > div > a"
+              }
+            ]
+          },
+          {
+            "value": "13px",
+            "count": 1,
+            "area": 850195,
+            "sources": [
+              {
+                "url": "https://b2b.aem.now/",
+                "selector": "main > div"
+              }
+            ]
+          },
+          {
+            "value": "8px",
+            "count": 1,
+            "area": 32400,
+            "sources": [
+              {
+                "url": "https://b2b.aem.now/",
+                "selector": "main > div > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1)"
+              }
+            ]
+          }
+        ]
+      },
+      "shadows": [],
+      "gradients": []
+    },
+    "hover": [],
+    "logo": {
+      "source": "none",
+      "url": null,
+      "selector": null
+    },
+    "iconFont": null
+  }
+}

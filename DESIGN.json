@@ -1,0 +1,25 @@
+{
+  "_provenance": {"writtenBy": "stardust:direct", "readArtifacts": ["DESIGN.md", "stardust/current/_brand-extraction.json", "PROJECT.md"], "scope": "approved root landing integrated into native ak.js runtime"},
+  "schemaVersion": 2,
+  "extensions": {
+    "breakpoints": {"desktop": "1000px", "containerMaxWidth": "1200px", "probeWidth": 2560, "sourceShell": "1248px", "reason": "Project-established content width inside the captured outer shell; reject accidental 778px content column."},
+    "divergence": {
+      "mode": "A",
+      "brandSignal": "signal-thin: no visible source heading scale",
+      "font_deck": {"name": "brand-inherited", "picked_by": "approved brand-preservation plan", "notes": "Adobe Clean static regular and bold; no variable family or axes captured."},
+      "palette": {"source": "stardust/current/_brand-extraction.json", "picked_by": "approved brand-preservation plan"},
+      "seed": {"decade": "inherited contemporary Adobe interface", "craft": "inherited digital product", "register": "product", "ground_family": "inherited neutral", "reason": "Brand and product constraints settle these axes; no random stylistic override."},
+      "brand_faithful_inversions": [
+        {"rule": "pure-white/pure-black", "reason": "Both captured from the site's actual brand palette."},
+        {"rule": "Arial fallback", "reason": "Adobe Clean is the primary; Arial is a resilient fallback, not the selected display identity."}
+      ],
+      "anti_toolbox_hits": [],
+      "notes": "No generic card grid, stat bar, sticky nav, gradient text or simulated account dashboard."
+    },
+    "componentStyle": {"buttons": "red pill", "links": "plain text and authored SVG arrow", "inputs": "none", "cards": "none", "dualCTAPattern": false},
+    "systemComponentRoles": {"header": {"purpose": "identity and sign in"}, "footer": {"purpose": "authentic Adobe legal destinations"}},
+    "voice": {"do": ["Name the seller task.", "Label sign-in honestly."], "dont": ["Invent proof.", "Claim unfinished content already exists."]},
+    "iaPriorities": [{"signal": "sign-in entry", "evidence": "current/pages/index.json#ctas Sign in", "preserveAs": "first-viewport", "scope": "root only", "mutability": "movable"}]
+  },
+  "narrative": {"northStar": "Make the next customer conversation easier to prepare.", "rules": ["Adobe brand inheritance", "No invented proof", "Root-only deployment; protected portal and shared chrome unchanged"]}
+}

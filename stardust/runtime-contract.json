@@ -1,0 +1,35 @@
+{
+  "runtime": "ak.js",
+  "genericStardustConverterSupported": false,
+  "integration": "Existing Author Kit runtime retained; no scaffold or framework changes.",
+  "scope": ["/index"],
+  "template": "seller-landing",
+  "wrappers": {
+    "blocks": ".block-content",
+    "defaultContent": ".default-content"
+  },
+  "blocks": [
+    {
+      "name": "columns",
+      "variant": "seller-intro",
+      "reuse": "Unmodified existing block; one row with introduction and preparation-link cells."
+    },
+    {
+      "name": "readiness-paths",
+      "schema": "Each row: heading plus description in the first cell; expandable authored content in the second.",
+      "editability": "Authored headings, paragraphs and links are retained."
+    }
+  ],
+  "content": {
+    "localDocument": "content/index.html",
+    "publication": "DA source accepts only the body fragment, with metadata block.",
+    "chrome": "Existing shared header and footer; no new nav or footer documents."
+  },
+  "constraints": {
+    "breakpoint": 1000,
+    "desktopMaxWidth": 1200,
+    "frameworkFilesModified": false,
+    "importInfrastructure": false,
+    "fontDelivery": "Existing hosted Adobe Fonts"
+  }
+}

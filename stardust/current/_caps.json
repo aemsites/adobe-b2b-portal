@@ -1,0 +1,143 @@
+{
+  "_provenance": {
+    "writtenBy": "skills/replica/scripts/cap-probe.mjs",
+    "writtenAt": "2026-12-07T12:54:52.904Z",
+    "baseWidth": 1440,
+    "urls": [
+      "https://b2b.aem.now/"
+    ],
+    "failed": [],
+    "pinned": null
+  },
+  "pages": {
+    "https://b2b.aem.now/": {
+      "baseWidth": 1440,
+      "probeWidth": 2560,
+      "root": {
+        "selector": "body.portal-page > main",
+        "isBody": false,
+        "leaves": 3,
+        "w2": 1248
+      },
+      "origins": [
+        {
+          "kind": "shell",
+          "px": 1248,
+          "via": "max-width",
+          "selector": "body.portal-page > main",
+          "tier": 0,
+          "share": 1,
+          "section": -1,
+          "w1": 1248,
+          "maxWidth": "1248px"
+        },
+        {
+          "kind": "content",
+          "px": 778,
+          "via": "fixed",
+          "selector": "body.portal-page > main > div.section",
+          "tier": 1,
+          "share": 1,
+          "section": -1,
+          "w1": 778,
+          "maxWidth": "none"
+        },
+        {
+          "kind": "module",
+          "px": 352,
+          "via": "max-width",
+          "selector": "main > div.section > div.block-content > div.teaser",
+          "tier": 3,
+          "share": 0.67,
+          "section": 2,
+          "w1": 352,
+          "maxWidth": "320px"
+        }
+      ],
+      "modules": [
+        {
+          "index": 0,
+          "selector": "body.portal-page > main > div.section > div.block-content",
+          "px": null,
+          "capSelector": null
+        },
+        {
+          "index": 1,
+          "selector": "body.portal-page > main > div.section > div.default-content",
+          "px": null,
+          "capSelector": null
+        },
+        {
+          "index": 2,
+          "selector": "body.portal-page > main > div.section > div.block-content",
+          "px": 352,
+          "capSelector": "main > div.section > div.block-content > div.teaser"
+        }
+      ],
+      "shellMaxWidth": 1248,
+      "contentMaxWidth": 778,
+      "contentFrom": "content",
+      "maxCap": 1248,
+      "fluid": false,
+      "probeNote": "derived: max(2560, largest cap × 1.25)",
+      "candidates": 17
+    }
+  },
+  "aggregate": {
+    "containerMaxWidth": "778px",
+    "contentMaxWidth": 778,
+    "shellMaxWidth": 1248,
+    "consistent": true,
+    "probeWidth": 2560,
+    "caps": [
+      {
+        "kind": "shell",
+        "px": 1248,
+        "via": "max-width",
+        "selector": "body.portal-page > main",
+        "pages": [
+          "https://b2b.aem.now/"
+        ]
+      },
+      {
+        "kind": "content",
+        "px": 778,
+        "via": "fixed",
+        "selector": "body.portal-page > main > div.section",
+        "pages": [
+          "https://b2b.aem.now/"
+        ]
+      },
+      {
+        "kind": "module",
+        "px": 352,
+        "via": "max-width",
+        "selector": "main > div.section > div.block-content > div.teaser",
+        "pages": [
+          "https://b2b.aem.now/"
+        ]
+      }
+    ],
+    "modules": [
+      {
+        "url": "https://b2b.aem.now/",
+        "section": 0,
+        "selector": "body.portal-page > main > div.section > div.block-content",
+        "px": null
+      },
+      {
+        "url": "https://b2b.aem.now/",
+        "section": 1,
+        "selector": "body.portal-page > main > div.section > div.default-content",
+        "px": null
+      },
+      {
+        "url": "https://b2b.aem.now/",
+        "section": 2,
+        "selector": "body.portal-page > main > div.section > div.block-content",
+        "px": 352
+      }
+    ],
+    "register": []
+  }
+}
