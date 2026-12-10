@@ -46,6 +46,17 @@ Header changes: `nav` metadata overrides the nav fragment path (`header` metadat
 
 Open questions: account data beyond the existing pages (keep Salesforce as system of record); leaderboard/badges need privacy + works-council review (see Telemetry — emails are never sent to analytics).
 
+### Internal account briefing (opt-in)
+
+The `account` template adds a seller-facing account briefing without changing existing `/accounts/**` pages or their resource-link enhancer. First version: compact account header, opportunity brief, recommended actions, and documents. Desktop uses a centered 1200px layout with opportunity/actions in two columns; below 1000px these stack edge to edge, without rounded block corners. Colors follow the existing light/dark tokens.
+
+- **`account-header`**: first row = optional logo cell + account heading/description cell (or just the content cell); remaining rows = label | rich-text value. Typical fields: industry, account owner, Salesforce record link, last reviewed. Empty optional fields are omitted. The "Internal account briefing" label is informational, not an access-control mechanism.
+- **`account-opportunity`**: first row = one cell containing an `h2` and summary; subsequent rows = label | rich-text detail. Author customer priority, observed evidence, sales hypothesis, conversation starter, suggested play, and source/review date separately. Do not present a hypothesis as a finding or invent opportunity values.
+- **Actions** reuse **`action-card`** with explicit links, including FluffyJaws `?prompt=` preparation links. These are shortcuts, not tracked CRM tasks. Salesforce stays the system of record; no CRM/API integration is implied.
+- **Documents** reuse **`file-list (account-documents)`**. Inline header row = `File | Description | Uploaded | Sharing`, followed by rows with a document link, description, date, and optional classification. Sheet mode keeps `name, path, description, date` and adds optional `sharing`. Only `Internal` and `Customer-shareable` are recognized; missing/unknown classifications display **Not classified**, never implicitly approved for sharing. This variant adds keyboard-operable column sorting, a labeled scrollable table region, and an explicit empty state. Existing three-column `file-list` instances are unchanged. Labels do not grant access or permission to share.
+
+Authored demo: **`drafts/accounts/index.html`**, local preview **`/drafts/accounts/index.html`** (full HTML document with native `ak.js` loading). The standalone demo sets `header/footer = off` to avoid fetching protected shared chrome locally; omit these overrides on real account pages. It deliberately uses unverified/demo copy and existing portal-resource links, not fabricated customer data, files or Salesforce IDs. `content/index.html` remains the root seller landing page; no import infrastructure or published account content is changed. For DA adoption, copy the demo body into an account page and set page metadata `template = account`; replace demo content and links with verified account information, preserve existing report/portal links, and verify staff-only CUG protection before previewing/publishing internal account material. Do not apply the template to customer-facing portals or reports.
+
 ### Enablement: Brand Theft Auto (`/enablement/bta`)
 
 Gamified sales-kickoff page migrated from `markszulc/portal` (DA `markszulc/portal/index`). Only the runtime code came across — no tests, prototype or boilerplate.

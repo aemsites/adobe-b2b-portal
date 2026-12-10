@@ -16,6 +16,13 @@ const FILE_ICONS = {
 
 const HEADERS = ['File', 'Description', 'Uploaded'];
 
+function sharingLabel(value) {
+  const label = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (label === 'internal') return 'Internal';
+  if (label === 'customer-shareable') return 'Customer-shareable';
+  return 'Not classified';
+}
+
 function getExtFromPath(path) {
   const match = (path || '').match(/\.(\w+)$/);
   return match ? match[1].toLowerCase() : 'default';
@@ -49,9 +56,12 @@ function sortFiles(files, col, dir) {
     } else if (col === 1) {
       valA = a.description.toLowerCase();
       valB = b.description.toLowerCase();
-    } else {
+    } else if (col === 2) {
       valA = a.dateRaw;
       valB = b.dateRaw;
+    } else {
+      valA = a.sharing;
+      valB = b.sharing;
     }
     if (valA < valB) return dir === 'asc' ? -1 : 1;
     if (valA > valB) return dir === 'asc' ? 1 : -1;
@@ -60,16 +70,27 @@ function sortFiles(files, col, dir) {
   return sorted;
 }
 
-function renderTable(files, sortCol, sortDir) {
+function renderTable(files, sortCol, sortDir, accountDocuments) {
   const table = document.createElement('table');
   const thead = document.createElement('thead');
   const tbody = document.createElement('tbody');
 
   // Header row
   const headTr = document.createElement('tr');
-  HEADERS.forEach((text, idx) => {
+  const headers = accountDocuments ? [...HEADERS, 'Sharing'] : HEADERS;
+  headers.forEach((text, idx) => {
     const th = document.createElement('th');
-    th.textContent = text;
+    if (accountDocuments) {
+      th.scope = 'col';
+      th.setAttribute('aria-sort', idx === sortCol
+        ? { asc: 'ascending', desc: 'descending' }[sortDir] : 'none');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text;
+      th.append(button);
+    } else {
+      th.textContent = text;
+    }
     th.dataset.col = idx;
     th.classList.add('fl-sortable');
     if (idx === sortCol) {
@@ -108,6 +129,13 @@ function renderTable(files, sortCol, sortDir) {
     tdDate.textContent = file.dateFormatted;
     tr.append(tdDate);
 
+    if (accountDocuments) {
+      const tdSharing = document.createElement('td');
+      tdSharing.className = 'fl-cell-sharing';
+      tdSharing.textContent = file.sharing;
+      tr.append(tdSharing);
+    }
+
     tbody.append(tr);
   });
 
@@ -133,6 +161,8 @@ function parseSheetData(json, baseUrl) {
       description: row.description || '',
       dateRaw: row.date || '',
       dateFormatted: formatDate(row.date),
+      sharing: sharingLabel(row.sharing),
+      linked: Boolean(path),
     };
   });
 }
@@ -154,17 +184,21 @@ function parseBlockRows(rows) {
       description: cells[1]?.textContent.trim() || '',
       dateRaw: cells[2]?.textContent.trim() || '',
       dateFormatted: formatDate(cells[2]?.textContent.trim() || ''),
+      sharing: sharingLabel(cells[3]?.textContent),
+      linked: Boolean(href),
     };
   });
 }
 
 export default async function init(el) {
+  const accountDocuments = el.classList.contains('account-documents');
   const rows = [...el.querySelectorAll(':scope > div')];
   if (!rows.length) return;
 
   // Extract header title from <strong> in the block content
   const strongEl = el.querySelector('strong');
-  const headerTitle = strongEl?.textContent.trim() || 'Files';
+  const headerTitle = strongEl?.textContent.trim()
+    || (accountDocuments ? 'Documents & reports' : 'Files');
 
   // Build header (same style as todo/for-you)
   const header = document.createElement('div');
@@ -200,15 +234,35 @@ export default async function init(el) {
     files = parseBlockRows(rows);
   }
 
-  if (!files.length) return;
+  let invalidMessage;
+  if (accountDocuments) {
+    const validFiles = files.filter((file) => file.linked && file.name);
+    if (validFiles.length !== files.length) {
+      invalidMessage = document.createElement('p');
+      invalidMessage.className = 'fl-error';
+      invalidMessage.setAttribute('role', 'alert');
+      invalidMessage.textContent = 'Some document entries are missing a title or link. Ask the page owner to complete them.';
+    }
+    files = validFiles;
+  }
+
+  if (!files.length) {
+    if (accountDocuments) {
+      const message = document.createElement('p');
+      message.className = 'fl-empty';
+      message.textContent = 'No documents have been added to this account yet.';
+      el.replaceChildren(header, invalidMessage || message);
+    }
+    return;
+  }
 
   let sortCol = 2; // default sort by date
   let sortDir = 'desc'; // newest first
 
-  function render() {
+  function render(focusCol) {
     const sorted = sortFiles(files, sortCol, sortDir);
     el.textContent = '';
-    const table = renderTable(sorted, sortCol, sortDir);
+    const table = renderTable(sorted, sortCol, sortDir, accountDocuments);
 
     table.querySelectorAll('th.fl-sortable').forEach((th) => {
       th.addEventListener('click', () => {
@@ -219,14 +273,23 @@ export default async function init(el) {
           sortCol = col;
           sortDir = 'asc';
         }
-        render();
+        render(col);
       });
     });
 
     const wrapper = document.createElement('div');
     wrapper.className = 'fl-table-wrapper';
+    if (accountDocuments) {
+      wrapper.tabIndex = 0;
+      wrapper.setAttribute('role', 'region');
+      wrapper.setAttribute('aria-label', headerTitle);
+    }
     wrapper.append(table);
     el.append(header, wrapper);
+    if (invalidMessage) el.append(invalidMessage);
+    if (accountDocuments && focusCol !== undefined) {
+      table.querySelector(`th[data-col="${focusCol}"] button`).focus();
+    }
   }
 
   render();
